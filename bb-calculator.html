@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BB calculator</title>
+<meta name="description" content="Character stat calculator for the Beastbound roleplay server. Put in an age and a job, spend a point bank across six stats on a hexagon radar chart, tick stat items, and read the finished 2d10 and 1d20 rolls for all 18 skills. Saves the finished sheet as an image. Tan and autumn-coloured point-buy sheet, build planner, dice bonus calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=GFS+Neohellenic:wght@700&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:#f4e6cf;--ink:#3b2314;--soft:#6e5039;--sea:#713a1c;--line:#d3b790;--fill:#e8d2ae;
+--act:#713a1c;--pink:#a02c0c;--pinkbg:#f5c99a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:lining-nums}
+h1,h2,h3{font-family:"GFS Neohellenic","Alegreya Sans",system-ui,sans-serif;line-height:1.08;margin:0;word-spacing:-.24em}
+h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:32px}h3{font-size:22px}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.home{display:inline-flex;align-items:center;min-height:44px;color:var(--act);font-weight:700}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.form,.hex{padding:clamp(20px,3vw,44px) max(16px,3vw)}
+.form{justify-self:end;width:100%;max-width:640px}
+.hex{background:var(--sea);color:#fff4e0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.hex svg{width:100%;max-width:560px;height:auto}
+.hex p{max-width:44ch;text-align:center}
+.who{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;margin-top:18px}
+.who .wide{grid-column:1/-1}
+label b{display:block;font-weight:700;margin-bottom:3px}
+.who input,.who select{width:100%;height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+.who select:disabled{color:var(--soft);background:var(--fill)}
+#jobnote{grid-column:1/-1;color:var(--soft);margin-top:-4px}
+.bank{display:flex;align-items:center;gap:14px;background:var(--fill);border-radius:10px;padding:12px 16px;margin:16px 0 6px}
+.bank strong{font:700 46px/1 "GFS Neohellenic",system-ui,sans-serif;min-width:1.1em;text-align:center}
+.bank.bad{background:var(--pinkbg)}.bank.bad strong{color:var(--pink)}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.stat h3{font-size:21px}.stat small{display:block;font-size:14px;color:var(--soft);line-height:1.25}
+.stat.bad h3,.stat.bad small{color:var(--pink)}
+.step{display:flex;align-items:center}
+.step button{width:44px;height:44px;border:1.5px solid var(--act);background:none;color:var(--act);border-radius:8px;font-size:24px;line-height:1}
+.step button[aria-disabled=true]{border-color:var(--line);color:var(--soft);opacity:.55;cursor:not-allowed}
+.step output{width:36px;text-align:center;font-size:22px;font-weight:700}
+.item{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;white-space:nowrap}
+.item input{width:22px;height:22px;margin:0;accent-color:var(--pink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.acts button,.acts a{display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--act);background:none;color:var(--act);font-weight:700}
+.acts .main{background:var(--act);color:var(--bg)}
+#shared{background:var(--pinkbg);border-radius:8px;padding:10px 14px;margin-top:14px}
+.rolls{padding:clamp(28px,4vw,56px) max(16px,3vw);max-width:1320px;margin:auto}
+.head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;margin-bottom:24px}
+.head p{max-width:62ch;margin-top:6px}
+fieldset{border:0;padding:0;margin:0;display:flex;background:var(--fill);border-radius:10px}
+fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+fieldset span{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-weight:700}
+fieldset :checked+span{background:var(--act);color:var(--bg)}
+fieldset :focus-visible+span{outline:3px solid var(--pink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:32px 36px}
+.grid h3{display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:3px solid var(--act)}
+.sk{padding:11px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.sk>b{font-size:19px}.sk>strong{font-size:22px;line-height:1.2}
+.sk small{grid-column:1/-1;font-size:14.5px;color:var(--soft)}
+.sk em{font-style:normal;font-size:14px;color:var(--pink);font-weight:700;margin-left:6px}
+.sk.job>strong{color:var(--pink)}
+.dice{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}
+.dice button{flex:1 1 0;min-height:44px;border:0;border-radius:7px;background:var(--fill);font-weight:700;padding:0 6px;white-space:nowrap}
+.dice button:hover{box-shadow:inset 0 0 0 2px var(--act)}
+.dice .flat{background:var(--pinkbg)}
+.alone{margin-top:44px}.alone .grid{margin-top:14px;gap:0 36px}
+dialog{border:0;border-radius:12px;padding:16px;width:min(900px,94vw);max-height:94vh;overflow:auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#23120acc}
+dialog img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}
+#note{min-height:1.5em;margin-top:8px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:700;max-width:90vw;visibility:hidden}
+#toast.on{visibility:visible}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.form{justify-self:center}.hex svg{max-width:460px}}
+@media(max-width:420px){.stat{column-gap:8px}.step output{width:28px}fieldset{width:100%}fieldset label{flex:1 1 auto}fieldset span{padding:0 8px;justify-content:center}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<section class="form">
+  <a class="home" href="index.html">← Beastbound Index</a>
+  <h1>BB calculator</h1>
+  <p id="shared" hidden>You're looking at a shared build. Changing it here won't touch your own saved one.</p>
+  <div class="who">
+    <label class="wide"><b>Character name (optional)</b><input id="name" maxlength="60" autocomplete="off"></label>
+    <label><b>Age</b><input id="age" type="number" inputmode="numeric" min="0" max="100"></label>
+    <label><b>Job</b><select id="job"><option value="">No job picked</option></select></label>
+    <p id="jobnote"></p>
+  </div>
+  <div class="bank" id="bank"><strong id="left">–</strong><p id="bankmsg" aria-live="polite"></p></div>
+  <div id="stats"></div>
+  <div class="acts">
+    <button class="main" id="export">Save as image</button>
+    <button id="copy">Copy as text</button>
+    <button id="link">Copy link to this build</button>
+    <button id="example">Load an example</button>
+    <button id="reset">Start over</button>
+  </div>
+</section>
+<section class="hex">
+  <svg id="svg" viewBox="0 0 440 440" role="img" aria-label="Stat hexagon"></svg>
+  <p>The number on each edge is the bonus for the three skills between those two stats, before your job.</p>
+</section>
+</div>
+<section class="rolls">
+  <div class="head">
+    <div><h2>Your rolls</h2><p>Tap a roll to copy it. 2d10 is steady, 1d20 is wild, and you choose before you roll. On job skills you can skip the dice and take the flat number.</p></div>
+    <fieldset id="mode" aria-label="Roll type">
+      <label><input type="radio" name="mode" value="0" checked><span>Normal</span></label>
+      <label><input type="radio" name="mode" value="1"><span>Advantage</span></label>
+      <label><input type="radio" name="mode" value="2"><span>Disadvantage</span></label>
+    </fieldset>
+  </div>
+  <div class="grid" id="skills"></div>
+  <div class="alone"><h2>Stats on their own</h2><p>For when none of the skills fit what you're doing.</p><div class="grid" id="alone"></div></div>
+</section>
+</main>
+<dialog id="dlg" aria-label="Your stat sheet image">
+  <img id="shot" alt="">
+  <p>If the button doesn't save it, right-click the image, or press and hold on a phone.</p>
+  <div class="acts"><a class="main" id="save">Save image</a><button id="copyimg">Copy image</button><button id="close">Close</button></div>
+  <div id="note" role="status"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script>
+{
+/* ---------- The rules. Change numbers, jobs or skills here. ---------- */
+const BRACKETS = [ // from this age: starting points, highest stat, and any special limits
+  {from:75, points:18, max:5, limits:{Body:4, Grace:4}},
+  {from:40, points:16, max:5},
+  {from:18, points:14, max:5},
+  {from:0,  points:10, max:4},
+];
+const JOB_AGE = 18, JOB_BONUS = 2, FLAT = 10, STAT_MAX = 5;
+const STATS = { // in hexagon order, each one next to its neighbours
+  Body:   ["Strength, stamina, toughness", "Lifting, endurance, shrugging off poison or cold"],
+  Mind:   ["Learning, memory, reasoning", "History and lore, knowing herbs, remembering details"],
+  Nerve:  ["Willpower, composure, boldness", "Resisting fear or pain, keeping a straight face"],
+  Social: ["Getting along with people", "First impressions, small talk, fitting in"],
+  Senses: ["Sight, scent, hearing, instinct", "Noticing things, a gut feeling"],
+  Grace:  ["Agility, balance, skilled paws", "Reflexes, dodging, landing on your feet"],
+};
+const EDGES = [
+  ["Body","Mind",{Fighting:"Armed and unarmed combat", Crafting:"Smithing, pottery, weaving, building", Medicine:"Treating wounds, setting bones, remedies"}],
+  ["Mind","Nerve",{Tactics:"Planning, strategy, games of skill", Law:"Law, debate, council and court procedure", Trade:"Haggling, appraising, keeping accounts"}],
+  ["Nerve","Social",{Persuasion:"Convincing, bargaining in good faith, flirting", Deception:"Lying, bluffing, disguises", Intimidation:"Threats, staring someone down"}],
+  ["Social","Senses",{Insight:"Reading feelings, spotting a lie", Etiquette:"Court manners, customs, reading the room", Performance:"Music, dance, storytelling, ritual"}],
+  ["Senses","Grace",{Stealth:"Sneaking, hiding, picking pockets and locks", Tracking:"Following trails, hunting, stalking prey", Sailing:"Handling boats, reading wind and water"}],
+  ["Grace","Body",{Athletics:"Running, jumping, carrying, chases", Climbing:"Cliffs, walls, rigging, trees", Swimming:"Swimming, diving, rough water"}],
+];
+const JOBS = {
+  "Advocate":["Law","Persuasion","Deception","Etiquette"],
+  "Artisan":["Crafting","Trade","Persuasion","Athletics"],
+  "Courtier":["Etiquette","Persuasion","Deception","Insight"],
+  "Farmer / herder":["Athletics","Tracking","Medicine","Trade"],
+  "Fisher / sailor":["Sailing","Swimming","Climbing","Athletics"],
+  "Guard / soldier":["Fighting","Athletics","Intimidation","Tactics"],
+  "Healer":["Medicine","Insight","Crafting","Persuasion"],
+  "Hunter":["Tracking","Stealth","Fighting","Climbing"],
+  "Merchant":["Trade","Persuasion","Deception","Insight"],
+  "Performer":["Performance","Persuasion","Athletics","Insight"],
+  "Priest":["Persuasion","Insight","Medicine","Performance"],
+  "Scholar / scribe":["Law","Tactics","Medicine","Etiquette"],
+  "Scout / spy":["Stealth","Tracking","Deception","Climbing"],
+};
+const DICE = [["2d10","1d20"],["3d10kh2","2d20kh1"],["3d10kl2","2d20kl1"]];
+/* ---------- End of the rules. ---------- */
+
+const $ = id => document.getElementById(id), names = Object.keys(STATS), KEY = "tbn-stat-calculator";
+const blank = () => ({name:"", age:"", job:"", pts:names.map(() => 0), items:names.map(() => false)});
+let s = blank(), mode = 0, shared = false;
+
+const encode = b => new URLSearchParams({n:b.name, a:b.age, j:b.job, s:b.pts.join("."), i:b.items.map(Number).join("")}).toString();
+function decode(text){
+  const q = new URLSearchParams(text), b = blank(), p = (q.get("s") || "").split("."), i = q.get("i") || "";
+  b.name = (q.get("n") || "").slice(0, 60);
+  b.age = /^\d{1,3}$/.test(q.get("a") || "") ? q.get("a") : "";
+  b.job = Object.hasOwn(JOBS, q.get("j") || "") ? q.get("j") : "";
+  b.pts = names.map((_, k) => Math.min(STAT_MAX, Math.max(0, parseInt(p[k], 10) || 0)));
+  b.items = names.map((_, k) => i[k] === "1");
+  return b;
+}
+
+function calc(){
+  const age = s.age === "" ? null : Math.floor(Number(s.age));
+  const br = age === null || !(age >= 0) ? null : BRACKETS.find(b => age >= b.from);
+  const cap = n => br ? Math.min(br.max, br.limits?.[n] ?? br.max) : 0;
+  const spent = s.pts.reduce((a, b) => a + b, 0);
+  const total = Object.fromEntries(names.map((n, k) => [n, s.pts[k] + (s.items[k] ? 1 : 0)]));
+  const job = br && age >= JOB_AGE ? s.job : "";
+  const over = br ? names.filter((n, k) => s.pts[k] > cap(n)) : [];
+  return {age, br, cap, spent, left: br ? br.points - spent : 0, total, job, over};
+}
+const base = (c, a, b) => Math.floor((c.total[a] + c.total[b]) / 2);
+const bonus = (c, a, b, sk) => base(c, a, b) + (c.job && JOBS[c.job].includes(sk) ? JOB_BONUS : 0);
+const plural = n => n + (n === 1 ? " point" : " points");
+
+$("job").insertAdjacentHTML("beforeend", Object.keys(JOBS).map(j => `<option>${j}</option>`).join(""));
+$("stats").innerHTML = names.map((n, k) => `<div class="stat" id="st${k}"><div><h3>${n}</h3><small></small></div>
+<div class="step"><button data-k="${k}" data-d="-1" aria-label="Take a point off ${n}">−</button><output aria-label="${n} points">0</output><button data-k="${k}" data-d="1" aria-label="Add a point to ${n}">+</button></div>
+<label class="item"><input type="checkbox" id="item${k}" aria-label="${n} stat item, plus 1">Item +1</label></div>`).join("");
+
+const pt = (k, r) => { const a = (k * 60 - 90) * Math.PI / 180; return [220 + r * Math.cos(a), 220 + r * Math.sin(a)]; };
+const poly = f => names.map((_, k) => pt(k, f(k)).map(v => v.toFixed(1)).join()).join(" ");
+function drawHex(c){
+  const U = 25, sp = `stroke="#fff4e0" fill="none"`;
+  let h = [1,2,3,4,5,6].map(r => `<polygon points="${poly(() => r * U)}" ${sp} stroke-opacity="${r === 5 ? .85 : .32}" ${r === 6 ? 'stroke-dasharray="4 5"' : ""}/>`).join("");
+  h += names.map((_, k) => { const [x, y] = pt(k, 6 * U); return `<path d="M220 220L${x} ${y}" ${sp} stroke-opacity=".32"/>`; }).join("");
+  h += `<polygon points="${poly(k => c.total[names[k]] * U)}" fill="#f2a33a" fill-opacity=".62" stroke="#ffd694" stroke-width="3" stroke-linejoin="round"/>`;
+  h += names.map((n, k) => { const [x, y] = pt(k, c.total[n] * U); return `<circle cx="${x}" cy="${y}" r="5" fill="#fff4e0"/>`; }).join("");
+  h += EDGES.map(([a, b], k) => { const p = pt(k, 6 * U), q = pt((k + 1) % 6, 6 * U), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;
+    return `<circle cx="${x}" cy="${y}" r="20" fill="#fff4e0"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="#713a1c">+${base(c, a, b)}</text>`; }).join("");
+  h += names.map((n, k) => { const [x, y] = pt(k, 6 * U + 10), an = k % 3 === 0 ? "middle" : k < 3 ? "start" : "end";
+    const ty = k === 0 ? y - 28 : k === 3 ? y + 16 : y - 4;
+    return `<text text-anchor="${an}" fill="#fff4e0" font-size="19"><tspan x="${x}" y="${ty}">${n}</tspan><tspan x="${x}" dy="25" font-size="26" font-weight="700">${c.total[n]}</tspan></text>`; }).join("");
+  $("svg").innerHTML = h;
+  $("svg").setAttribute("aria-label", "Stat hexagon: " + names.map(n => `${n} ${c.total[n]}`).join(", "));
+}
+
+const rollBtn = (what, r) => `<button data-roll="${r}" aria-label="Copy ${what} roll ${r}">${r}</button>`;
+const row = (n, use, b, isJob) => `<div class="sk${isJob ? " job" : ""}"><b>${n}${isJob ? "<em>Job skill</em>" : ""}</b><strong>+${b}</strong><small>${use}</small>
+<div class="dice">${DICE[mode].map(d => rollBtn(n, `${d}+${b}`)).join("")}${isJob ? `<button class="flat" data-roll="${FLAT + b}" aria-label="Copy ${n} flat result ${FLAT + b}">Flat ${FLAT + b}</button>` : ""}</div></div>`;
+
+function render(){
+  const c = calc();
+  for (const id of ["name", "age"]) if ($(id).value !== s[id]) $(id).value = s[id];
+  const canJob = c.br && c.age >= JOB_AGE;
+  $("job").disabled = !canJob; $("job").value = c.job;
+  $("jobnote").textContent = !c.br ? "" : !canJob ? `Jobs start at ${JOB_AGE}.` : c.job ? `+${JOB_BONUS} on ${JOBS[c.job].join(", ")}` : `Pick a job for +${JOB_BONUS} on four skills.`;
+
+  $("left").textContent = c.br ? Math.abs(c.left) : "–";
+  $("bank").classList.toggle("bad", !!c.br && (c.left < 0 || c.over.length > 0));
+  const lim = c.br?.limits ? ", but " + Object.entries(c.br.limits).map(([n, v]) => `${n} ${v}`).join(" and ") : "";
+  $("bankmsg").textContent = !c.br ? "Put in an age to get your points."
+    : c.left < 0 ? `${c.left === -1 ? "point" : "points"} over. This age only gets ${c.br.points}, so take some off.`
+    : c.over.length ? `left of ${c.br.points}. ${c.over.join(" and ")} ${c.over.length > 1 ? "are" : "is"} over the max for this age.`
+    : `${c.left === 1 ? "point" : "points"} left of ${c.br.points}. Max ${c.br.max} in one stat${lim}.`;
+
+  names.forEach((n, k) => {
+    const el = $("st" + k), bad = c.over.includes(n), [minus, plus] = el.querySelectorAll("button");
+    el.classList.toggle("bad", bad);
+    el.querySelector("small").textContent = bad ? `Max ${c.cap(n)} at this age` : STATS[n][0];
+    el.querySelector("output").textContent = s.pts[k];
+    minus.setAttribute("aria-disabled", s.pts[k] <= 0);
+    plus.setAttribute("aria-disabled", c.left <= 0 || s.pts[k] >= c.cap(n));
+    $("item" + k).checked = s.items[k];
+  });
+  drawHex(c);
+  $("skills").innerHTML = EDGES.map(([a, b, sk]) => `<section><h3>${a} + ${b}</h3>${Object.entries(sk).map(([n, use]) =>
+    row(n, use, bonus(c, a, b, n), !!c.job && JOBS[c.job].includes(n))).join("")}</section>`).join("");
+  $("alone").innerHTML = names.map(n => row(n, STATS[n][1], c.total[n], false)).join("");
+}
+function changed(){
+  render();
+  try { shared ? history.replaceState(null, "", "#" + encode(s)) : localStorage.setItem(KEY, encode(s)); } catch {}
+}
+
+let timer;
+function toast(t){ $("toast").textContent = t; $("toast").classList.add("on"); clearTimeout(timer); timer = setTimeout(() => $("toast").classList.remove("on"), 2200); }
+async function copy(text, msg){
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {
+    const t = document.createElement("textarea"), f = document.activeElement; t.value = text; document.body.append(t); t.select();
+    try { ok = document.execCommand("copy"); } catch {} t.remove(); f?.focus();
+  }
+  toast(ok ? msg : "Your browser blocked copying");
+}
+function sheet(){
+  const c = calc(), out = [];
+  out.push(`**${s.name.trim() || "My character"}**`, `Age ${c.age}` + (c.age < JOB_AGE ? "" : `, ${c.job || "no job yet"}`));
+  if (c.left < 0) out.push(`⚠ ${plural(-c.left)} over the ${c.br.points} for this age`);
+  else out.push(`${c.spent} of ${c.br.points} points spent`);
+  if (c.over.length) out.push(`⚠ Over the max for this age: ${c.over.join(", ")}`);
+  out.push("", "**Stats**", names.map((n, k) => `${n} ${s.pts[k]}${s.items[k] ? " (+1 item)" : ""}`).join(", "), "", "**Skills** (2d10 or 1d20, plus)");
+  for (const [a, b, sk] of EDGES) out.push(Object.keys(sk).map(n => {
+    const v = bonus(c, a, b, n); return c.job && JOBS[c.job].includes(n) ? `**${n} +${v}** (flat ${FLAT + v})` : `${n} +${v}`; }).join(", "));
+  return out.join("\n");
+}
+
+/* The image people save: a 1400 x 1000 card. */
+async function card(){
+  const c = calc(), W = 1400, H = 1000, L = 560, cv = document.createElement("canvas"), g = cv.getContext("2d");
+  const head = '"GFS Neohellenic","Alegreya Sans",sans-serif', body = '"Alegreya Sans",sans-serif';
+  await Promise.race([Promise.all([`700 30px ${head}`, `500 22px ${body}`, `700 22px ${body}`].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+  cv.width = W; cv.height = H;
+  const text = (t, x, y, size, col, {f = body, w = 700, a = "left", max = 0} = {}) => {
+    g.textAlign = a; g.fillStyle = col;
+    do g.font = `${w} ${size}px ${f}`; while (max && g.measureText(t).width > max && --size > 16);
+    g.wordSpacing = f === head ? `${-size * .24}px` : "0px"; // this font has very wide spaces
+    g.fillText(t, x, y, max || undefined);
+  };
+  g.fillStyle = "#f4e6cf"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#713a1c"; g.fillRect(0, 0, L, H);
+  text(s.name.trim() || "My character", 40, 88, 54, "#fff", {f:head, max:L - 80});
+  text(`Age ${c.age}` + (c.age < JOB_AGE ? "" : `, ${c.job || "no job yet"}`), 40, 132, 30, "#fff", {f:head, max:L - 80});
+
+  const X = L / 2, Y = 500, U = 29, at = (k, r) => { const a = (k * 60 - 90) * Math.PI / 180; return [X + r * Math.cos(a), Y + r * Math.sin(a)]; };
+  const shape = f => { g.beginPath(); names.forEach((_, k) => g.lineTo(...at(k, f(k)))); g.closePath(); };
+  g.lineWidth = 1.5;
+  for (let r = 1; r <= 6; r++) { g.strokeStyle = r === 5 ? "#ffffffdd" : "#ffffff55"; g.setLineDash(r === 6 ? [5, 6] : []); shape(() => r * U); g.stroke(); }
+  g.setLineDash([]); g.strokeStyle = "#ffffff55";
+  names.forEach((_, k) => { g.beginPath(); g.moveTo(X, Y); g.lineTo(...at(k, 6 * U)); g.stroke(); });
+  shape(k => c.total[names[k]] * U); g.fillStyle = "#f2a33aa6"; g.fill(); g.strokeStyle = "#ffd694"; g.lineWidth = 4; g.lineJoin = "round"; g.stroke();
+  names.forEach((n, k) => {
+    g.beginPath(); g.arc(...at(k, c.total[n] * U), 6, 0, 7); g.fillStyle = "#fff"; g.fill();
+    const [x, y] = at(k, 6 * U + 14), a = k % 3 === 0 ? "center" : k < 3 ? "left" : "right", ty = k === 0 ? y - 40 : k === 3 ? y + 22 : y - 6;
+    text(n, x, ty, 26, "#fff", {f:head, a}); text(String(c.total[n]), x, ty + 38, 38, "#fff", {f:head, a});
+  });
+  const items = names.filter((_, k) => s.items[k]);
+  const lines = [c.left < 0 ? `${plural(-c.left)} over the ${c.br.points} for this age` : `${c.spent} of ${c.br.points} points spent`];
+  if (c.over.length) lines.push(`Over the max for this age: ${c.over.join(", ")}`);
+  if (items.length) lines.push(`Stat items (+1): ${items.join(", ")}`);
+  lines.forEach((t, i) => text(t, 40, H - 44 - (lines.length - 1 - i) * 36, 25, i < lines.length - (items.length ? 1 : 0) && (c.left < 0 || c.over.length) ? "#ffd694" : "#fff", {f:head, max:L - 80}));
+
+  EDGES.forEach(([a, b, sk], e) => {
+    const x = L + 44 + (e % 2) * 398, y = 66 + Math.floor(e / 2) * 312, w = 356;
+    text(`${a} + ${b}`, x, y, 27, "#713a1c", {f:head});
+    g.fillStyle = "#713a1c"; g.fillRect(x, y + 12, w, 4);
+    Object.keys(sk).forEach((n, i) => {
+      const v = bonus(c, a, b, n), J = !!c.job && JOBS[c.job].includes(n), ry = y + 52 + i * 78;
+      text(n, x, ry, 27, J ? "#a02c0c" : "#3b2314"); text(`+${v}`, x + w, ry, 29, J ? "#a02c0c" : "#3b2314", {f:head, a:"right"});
+      text(`2d10+${v}`, x, ry + 31, 22, "#6e5039", {f:head}); text(`1d20+${v}`, x + 118, ry + 31, 22, "#6e5039", {f:head});
+      if (J) text(`Flat ${FLAT + v}`, x + 236, ry + 31, 22, "#a02c0c", {f:head});
+      if (i < 2) { g.fillStyle = "#d3b790"; g.fillRect(x, ry + 45, w, 1.5); }
+    });
+  });
+  return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("no image")), "image/png"));
+}
+let shot = null, shotUrl = "";
+$("export").addEventListener("click", async () => {
+  if (!calc().br) { toast("Put in an age first"); return $("age").focus(); }
+  try { shot = await card(); } catch { return toast("Your browser couldn't make the image"); }
+  URL.revokeObjectURL(shotUrl); shotUrl = URL.createObjectURL(shot);
+  $("shot").src = $("save").href = shotUrl; $("shot").alt = "Stat sheet for " + (s.name.trim() || "my character");
+  $("save").download = (s.name.trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "character") + "-stats.png";
+  $("note").textContent = ""; if (!$("dlg").open) $("dlg").showModal();
+});
+$("copyimg").addEventListener("click", async () => {
+  try { await navigator.clipboard.write([new ClipboardItem({"image/png": shot})]); $("note").textContent = "Copied, paste it in Discord"; }
+  catch { $("note").textContent = "Your browser blocked copying, so save it instead"; }
+});
+$("close").addEventListener("click", () => $("dlg").close());
+
+$("name").addEventListener("input", e => { s.name = e.target.value; changed(); });
+$("age").addEventListener("input", e => { const v = e.target.value, n = Math.floor(Number(v)); 
+  if (v === "" || !(n >= 0)) s.age = ""; else s.age = String(Math.min(n, 100));
+  if (v !== "" && s.age === "") e.target.value = ""; changed(); });
+$("job").addEventListener("change", e => { s.job = e.target.value; changed(); });
+$("stats").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const k = +b.dataset.k, d = +b.dataset.d, c = calc();
+  if (d > 0) {
+    if (!c.br) { toast("Put in an age first"); return $("age").focus(); }
+    if (s.pts[k] >= c.cap(names[k])) return toast(`${names[k]} maxes out at ${c.cap(names[k])} for this age`);
+    if (c.left <= 0) return toast("No points left");
+  } else if (s.pts[k] <= 0) return;
+  s.pts[k] += d; changed();
+});
+$("stats").addEventListener("change", e => { if (e.target.type === "checkbox") { s.items[+e.target.id.slice(4)] = e.target.checked; changed(); } });
+$("mode").addEventListener("change", e => { mode = +e.target.value; render(); });
+document.querySelector(".rolls").addEventListener("click", e => { const b = e.target.closest("[data-roll]"); if (b) copy(b.dataset.roll, `Copied ${b.dataset.roll}`); });
+$("copy").addEventListener("click", () => calc().br ? copy(sheet(), "Copied, paste it in Discord") : (toast("Put in an age first"), $("age").focus()));
+$("link").addEventListener("click", () => copy(location.href.split("#")[0] + "#" + encode(s), "Link copied"));
+let undo = null;
+function swap(b, msg){ undo = s; s = b; changed(); $("reset").textContent = "Undo"; toast(msg); }
+$("example").addEventListener("click", () => swap({name:"Example law expert", age:"35", job:"Advocate", pts:[1,4,5,2,1,1], items:names.map(() => false)}, "Loaded an example law expert"));
+$("reset").addEventListener("click", () => { if (undo) { s = undo; undo = null; $("reset").textContent = "Start over"; changed(); toast("Brought your build back"); } else swap(blank(), "Cleared"); });
+document.querySelector(".form").addEventListener("input", () => { if (undo) { undo = null; $("reset").textContent = "Start over"; } });
+$("stats").addEventListener("click", e => { if (undo && e.target.closest("button")) { undo = null; $("reset").textContent = "Start over"; } });
+
+function load(){
+  const h = location.hash.slice(1); shared = /(^|&)s=/.test(h); $("shared").hidden = !shared;
+  try { s = decode(shared ? h : localStorage.getItem(KEY) || ""); } catch { s = blank(); }
+  render();
+}
+addEventListener("hashchange", load);
+load();
+}
+</script>
+</body>
+</html>
