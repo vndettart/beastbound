@@ -328,44 +328,35 @@ $("link").addEventListener("click", () => ready() && copy(location.href.split("#
 $("copy").addEventListener("click", () => { if (!ready()) return; const o = clean(s);
   copy([`**${o.name.trim() || "My character"}**`, sub(o), `${partner(o).label} ${partner(o).text}`, "", ...lines(o).map(([t, l]) => `**${t}:** ${l.join(", ")}`)].join("\n"), "Copied, paste it in Discord"); });
 
-/* The image people save. It grows taller to fit what's on the sheet. */
+/* The image people save: plain text on a soft background. It grows taller to fit what's on the sheet. */
+const PAIRS = [["Romantically attracted to", "Physically attracted to"], ["Likes", "Dislikes"], ["Drawn to", "Put off by"], ["Looks they like", "Looks they don't"],
+  ["Relationship style", "How fast they fall"], ["Looking for", "Ship tropes"], ["Dealbreakers", "Topics to avoid"], ["Writing style", "Ship status"]];
 async function card(){
-  const o = clean(s), r = partner(o), W = 1200, L = 420, P = 40, cv = document.createElement("canvas"), g = cv.getContext("2d");
-  const head = 'Sniglet,"Alegreya Sans",sans-serif', body = '"Alegreya Sans",sans-serif';
-  await Promise.race([Promise.all([`400 30px ${head}`, `500 22px ${body}`, `700 22px ${body}`].map(f => document.fonts.load(f))), new Promise(k => setTimeout(k, 2500))]).catch(() => {});
-  const set = (size, f, w = 700) => { g.font = `${f === head ? 400 : w} ${size}px ${f}`; };
+  const o = clean(s), r = partner(o), W = 1200, P = 80, GAP = 64, COL = (W - P * 2 - GAP) / 2, cv = document.createElement("canvas"), g = cv.getContext("2d");
+  const BG = "#faf6f3", INK = "#43383d", LABEL = "#93606f", RULE = "#e2d3d1";
+  const set = (size, w) => { g.font = `${w} ${size}px "Alegreya Sans",sans-serif`; };
+  await Promise.race([Promise.all([400, 500, 700].map(w => document.fonts.load(`${w} 26px "Alegreya Sans"`))), new Promise(k => setTimeout(k, 2500))]).catch(() => {});
   const wrap = (t, max) => { const out = [""]; for (let w of t.split(" ")) {
     const n = out.at(-1) ? out.at(-1) + " " + w : w; if (g.measureText(n).width <= max) { out[out.length - 1] = n; continue; }
     if (out.at(-1)) out.push(""); while (g.measureText(w).width > max) { let c = w.length; while (c > 1 && g.measureText(w.slice(0, c)).width > max) c--; out[out.length - 1] = w.slice(0, c); w = w.slice(c); out.push(""); }
     out[out.length - 1] = w; } return out; };
-  const para = (t, x, y, max, size, col, f, w, draw) => { set(size, f, w); const l = wrap(t, max); if (draw) { g.fillStyle = col; l.forEach((v, i) => g.fillText(v, x, y + size + i * size * 1.25)); } return y + l.length * size * 1.25; };
-  const all = lines(o), left = new Set(["Romantically attracted to", "Physically attracted to", "Ship status", "Writing style", "How fast they fall", "Relationship style"]);
+  const para = (t, x, y, max, size, w, col, draw) => { set(size, w); const l = wrap(t, max); if (draw) { g.fillStyle = col; l.forEach((v, i) => g.fillText(v, x, y + size + i * size * 1.3)); } return y + l.length * size * 1.3; };
+  const entry = (t, v, x, y, max, draw) => para(v, x, para(t, x, y, max, 21, 700, LABEL, draw) + 2, max, 26, 400, INK, draw);
+  const has = Object.fromEntries(lines(o).map(([t, l]) => [t, l.join(", ")])), rows = [], alone = [];
+  for (const p of PAIRS) { const l = p.filter(t => has[t]); if (l.length === 2) rows.push(l); else alone.push(...l); }
+  while (alone.length) rows.push(alone.splice(0, 2));
+  const order = PAIRS.flat(); rows.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
   const paint = draw => {
-    let y = 40;
-    y = para(o.name.trim() || "My character", P, y, L - P * 2, 44, "#a3254b", head, 700, draw);
-    if (sub(o)) y = para(sub(o), P, y + 4, L - P * 2, 23, "#5a1f33", body, 500, draw);
-    y = para(r.label, P, y + 26, L - P * 2, 21, "#a3254b", body, 700, draw);
-    y = para(r.text, P, y, L - P * 2, 36, "#a3254b", head, 700, draw);
-    for (const [t, l] of all) if (left.has(t)) { y = para(t, P, y + 18, L - P * 2, 21, "#a3254b", body, 700, draw); y = para(l.join(", "), P, y, L - P * 2, 23, "#5a1f33", body, 500, draw); }
-    const xs = L + 44, w = W - xs - 44; let z = 32;
-    const right = all.filter(([t]) => !left.has(t));
-    right.forEach(([t, l], i) => {
-      z = para(t, xs, z + 6, w, 25, "#b52e57", head, 700, draw);
-      if (draw) { g.fillStyle = "#f2b6c6"; g.fillRect(xs, z + 2, w, 3); } z += 16;
-      let x = xs; set(22, body, 500);
-      const [bg, fg] = /^(Dealbreakers|Topics to avoid)$/.test(t) ? ["#7d1a3b", "#fff"] : /^(Dislikes|Put off|Looks they don)/.test(t) ? ["#fff", "#7d1a3b"] : ["#fbd3dd", "#5a1f33"];
-      for (const v of l) { set(22, body, 500); const cw = g.measureText(v).width + 28; if (x > xs && x + cw > xs + w) { x = xs; z += 48; }
-        if (draw) { g.fillStyle = bg; g.beginPath(); g.roundRect(x, z, cw, 38, 19); g.fill(); if (bg === "#fff") { g.strokeStyle = fg; g.lineWidth = 2; g.stroke(); } g.fillStyle = fg; g.fillText(v, x + 14, z + 26); } x += cw + 10; }
-      z += 38 + 20;
-    });
-    return Math.max(y + 40, z + 16, 520);
+    let y = para(o.name.trim() || "My character", P, 64, W - P * 2, 64, 500, INK, draw);
+    if (sub(o)) y = para(sub(o), P, y, W - P * 2, 27, 400, LABEL, draw);
+    y += 28; if (draw) { g.fillStyle = RULE; g.fillRect(P, y, W - P * 2, 2); } y += 30;
+    const top = y, age = entry(r.label, r.text, P, top, COL, draw);
+    y = has.Personality ? Math.max(age, entry("Personality", has.Personality, P + COL + GAP, top, COL, draw)) : age;
+    for (const l of rows) { y += 30; y = Math.max(...l.map((t, i) => entry(t, has[t], P + i * (COL + GAP), y, COL, draw))); }
+    return y + 68;
   };
   const H = Math.ceil(paint(false)); cv.width = W; cv.height = H;
-  g.fillStyle = "#fff2f5"; g.fillRect(0, 0, W, H); g.fillStyle = "#fbd3dd"; g.fillRect(0, 0, L, H);
-  for (let y = 14; y < H + 14; y += 28) { g.beginPath(); g.arc(L, y, 14, 0, Math.PI * 2); g.fill(); } // lace edge
-  g.fillStyle = "#f9c6d3"; const heart = new Path2D("M30 44C18 35 12 28 12 20a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 8-6 15-18 24z");
-  for (let y = 0, i = 0; y < H; y += 70, i++) for (let x = i % 2 ? 75 : 5; x < L - 60; x += 140) { g.save(); g.translate(x, y); g.fill(heart); g.restore(); }
-  paint(true);
+  g.fillStyle = BG; g.fillRect(0, 0, W, H); paint(true);
   return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("no image")), "image/png"));
 }
 let shot = null, shotUrl = "";
