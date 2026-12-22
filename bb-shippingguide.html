@@ -102,7 +102,7 @@ dialog .main{background:var(--act);color:var(--cream)}
 </div>
 <aside class="side"><div class="sheet">
   <h2 id="s_name"></h2><p class="sub" id="s_sub"></p>
-  <div class="range"><span id="s_label"></span><strong id="s_range"></strong><p id="s_rule"></p></div>
+  <div class="range"><span id="s_label"></span><strong id="s_range"></strong><p id="s_note"></p></div>
   <div class="acts">
     <button class="main out" id="export">Save as image</button>
     <button class="out" id="copy">Copy as text</button>
@@ -190,17 +190,15 @@ function clean(x){
 
 /* Who this age can be shipped with, from the server's romance rules. */
 function range(a){
-  if (a < ADULT) return {min:Math.max(NO_SHIP, a - 1), max:a + 1, rule:"No more than 1 year apart, and it stays innocent until both characters are 18."};
-  const low = Math.max(ADULT, Math.min(NO_LIMIT, Math.ceil(a / 2 + 7)));
-  return {min:low, max:a >= NO_LIMIT ? 100 : 2 * (a - 7), rule:(a === ADULT ? "17 is okay too, as long as it stays innocent. " : a >= NO_LIMIT ? "No upper limit once the younger one is 30. " : "Half their age plus 7, both ways. ")
-    + "Never someone who was an adult in their life while they were growing up."};
+  if (a < ADULT) return {min:Math.max(NO_SHIP, a - 1), max:a + 1};
+  return {min:Math.max(ADULT, Math.min(NO_LIMIT, Math.ceil(a / 2 + 7))), max:a >= NO_LIMIT ? 100 : 2 * (a - 7)};
 }
 
 const span = (a, b) => b >= 100 ? `${a} and up` : a === b ? `${a}` : `${a} to ${b}`;
 /* The partner ages on the sheet: what the player picked, or everything the rules allow. */
 function partner(o){
-  const {min, max, rule} = range(+o.age), all = span(min, max), text = span(+(o.lo || min), +(o.hi || max)), picked = text !== all;
-  return {label:picked ? "Looking for ages" : "Can be shipped with ages", text, rule:(picked ? `The rules allow ${all}. ` : "") + rule};
+  const {min, max} = range(+o.age), all = span(min, max), text = span(+(o.lo || min), +(o.hi || max)), picked = text !== all;
+  return {label:picked ? "Looking for ages" : "Can be shipped with ages", text, note:+o.age === ADULT && !picked ? "17 is okay too, as long as it stays innocent." : ""};
 }
 
 function encode(x){
@@ -270,8 +268,8 @@ function render(){
   }
   $("s_name").textContent = s.name.trim() || "Your character";
   $("s_sub").textContent = sub(s);
-  const who = none ? {label:"Can be shipped with ages", text:k === "none" ? "Needs an age" : "Nobody", rule:""} : partner(o);
-  $("s_label").textContent = who.label; $("s_range").textContent = who.text; $("s_rule").textContent = who.rule;
+  const who = none ? {label:"Can be shipped with ages", text:k === "none" ? "Needs an age" : "Nobody", note:""} : partner(o);
+  $("s_label").textContent = who.label; $("s_range").textContent = who.text; $("s_note").textContent = who.note;
   $("s_list").innerHTML = none ? "" : lines(o).map(([t, l]) => `<dt>${t}</dt><dd>${l.map(esc).join(", ")}</dd>`).join("");
   document.querySelectorAll(".out").forEach(b => { b.disabled = none; });
   $("reset").textContent = undo ? "Undo" : "Start over";
