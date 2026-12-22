@@ -7,13 +7,13 @@
 <meta name="description" content="Fill out your character's ship sheet, then copy it or save it as an image!">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=GFS+Neohellenic:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Sniglet:wght@400&display=swap">
 <style>
-:root{color-scheme:light;--bg:#f4e6cf;--ink:#3b2314;--soft:#6e5039;--line:#d3b790;--fill:#e8d2ae;--act:#713a1c;--rust:#a02c0c;--cream:#fff4e0;--gold:#ffd694}
+:root{color-scheme:light;--bg:#fff2f5;--ink:#5a1f33;--soft:#8a4259;--line:#f2b6c6;--fill:#fcdce4;--act:#b52e57;--rust:#7d1a3b;--cream:#fff;--side:#fbd3dd;--rose:#a3254b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;overflow-x:clip}
-h1,h2,h3{font-family:"GFS Neohellenic","Alegreya Sans",system-ui,sans-serif;line-height:1.08;margin:0;word-spacing:-.24em}
-h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:28px}h3{font-size:21px}
+h1,h2,h3{font-weight:400;font-family:Sniglet,"Alegreya Sans",system-ui,sans-serif;line-height:1.08;margin:0;}
+h1{color:var(--act);font-size:clamp(32px,4.6vw,48px)}h2{font-size:24px}h3{font-size:21px}
 p{margin:0}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -21,13 +21,14 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 .page{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch}
 .form{padding:clamp(20px,3vw,44px) max(16px,3vw)}
-.side{background:var(--act);color:var(--cream)}
+.side{position:relative;background-color:var(--side);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='%23f9c6d3'%3E%3Cpath id='h' d='M30 44C18 35 12 28 12 20a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 8-6 15-18 24z'/%3E%3Cpath transform='translate(60 60)' d='M30 44C18 35 12 28 12 20a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 8-6 15-18 24z'/%3E%3C/svg%3E")}
+.side::before{content:"";position:absolute;inset:0 auto 0 -12px;width:12px;background:radial-gradient(circle at 12px 12px,var(--side) 11.5px,#0000 12px) 0 0/12px 24px repeat-y}
 .sheet{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:clamp(20px,3vw,44px) max(16px,2.4vw)}
 .home{display:inline-flex;align-items:center;min-height:44px;color:var(--act);font-weight:700}
-.note{background:#f5c99a;border-radius:8px;padding:10px 14px;margin-top:14px}
+.note{background:var(--fill);border-radius:14px;padding:10px 14px;margin-top:14px}
 .who{display:grid;grid-template-columns:minmax(0,2fr) 90px;gap:12px;margin-top:18px}
 .who b{display:block;margin-bottom:3px}
-.who input,.who select,.own input{width:100%;height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+.who input,.who select,.own input{width:100%;height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
 .two{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ages{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0;max-width:380px}
 fieldset{border:0;padding:0;margin:34px 0 0}
@@ -41,35 +42,36 @@ fieldset:disabled *{cursor:not-allowed}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
 .pair fieldset .body{display:grid}
 .pair label{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);cursor:pointer}
-.pair input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--rust)}
-.seg{display:inline-flex;flex-wrap:wrap;background:var(--fill);border-radius:10px;margin-bottom:12px}
-.seg button{border:0;background:none;min-height:44px;padding:0 16px;border-radius:10px;font-weight:700}
+.pair input{appearance:none;width:26px;height:26px;margin:0;flex:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='%23fff' stroke='%23b52e57' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M13 23C6 17.500 2 13.500 2 9a5.800 5.800 0 0 1 11-2.500A5.800 5.800 0 0 1 24 9c0 4.500-4 8.500-11 14z'/%3E%3C/svg%3E") center/contain no-repeat}
+.pair input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='%23b52e57' stroke='%23b52e57' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M13 23C6 17.500 2 13.500 2 9a5.800 5.800 0 0 1 11-2.500A5.800 5.800 0 0 1 24 9c0 4.500-4 8.500-11 14z'/%3E%3C/svg%3E")}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--fill);border-radius:22px;margin-bottom:12px}
+.seg button{border:0;background:none;min-height:44px;padding:0 16px;border-radius:22px;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--act);color:var(--cream)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:none}
+.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:#fff}
 .chips button:hover:enabled{border-color:var(--act)}
 .chips .m0{background:var(--act);border-color:var(--act);color:var(--cream);font-weight:700}
-.chips .m1{background:#f5c99a;border-color:var(--rust);color:#7d2008;font-weight:700}
+.chips .m1{background:var(--side);border-color:var(--rust);color:var(--rust);font-weight:700}
 .chips .m2{background:var(--rust);border-color:var(--rust);color:#fff;font-weight:700}
 .own{display:flex;gap:8px;margin-top:12px;max-width:380px}
-.own button,.acts button,.acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--act);background:none;color:var(--act);font-weight:700;text-decoration:none;cursor:pointer}
-.sheet h2{font-size:34px;overflow-wrap:anywhere}
+.own button,.acts button,.acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--act);background:none;color:var(--act);font-weight:700;text-decoration:none;cursor:pointer}
+.sheet h2{color:var(--rose);font-size:34px;overflow-wrap:anywhere}
 .sheet .sub{font-size:18px;margin-top:4px}
-.range{margin:18px 0 6px;padding:14px 0;border-block:1px solid #ffffff44}
-.range strong{display:block;font:700 32px/1.1 "GFS Neohellenic",system-ui,sans-serif;word-spacing:-.2em;color:var(--gold)}
-.sheet dl{margin:0}.sheet dt{font-weight:700;color:var(--gold);margin-top:12px}.sheet dd{margin:0;overflow-wrap:anywhere}
+.range{margin:18px 0 6px;padding:14px 0;border-block:2px dotted var(--rose)}
+.range strong{display:block;font:400 32px/1.1 Sniglet,system-ui,sans-serif;color:var(--rose)}
+.sheet dl{margin:0}.sheet dt{font-weight:700;color:var(--rose);margin-top:12px}.sheet dd{margin:0;overflow-wrap:anywhere}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.sheet .acts button{border-color:var(--cream);color:var(--cream)}
-.sheet .acts .main{background:var(--cream);color:var(--act)}
+.sheet .acts button{background:#fff}
+.sheet .acts .main{background:var(--act);color:#fff}
 .sheet button[disabled]{opacity:.45;cursor:not-allowed}
-dialog{border:0;border-radius:12px;padding:16px;width:min(900px,94vw);max-height:94vh;overflow:auto;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#23120acc}
+dialog{border:0;border-radius:20px;padding:16px;width:min(900px,94vw);max-height:94vh;overflow:auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#5a1f33b3}
 dialog img{display:block;max-width:100%;max-height:64vh;margin:0 auto 10px;border-radius:8px}
 dialog .main{background:var(--act);color:var(--cream)}
 #note{min-height:1.5em;margin-top:8px;font-weight:700}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:700;max-width:90vw;visibility:hidden}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-weight:700;max-width:90vw;visibility:hidden}
 #toast.on{visibility:visible}
-@media(max-width:860px){.page{grid-template-columns:minmax(0,1fr)}.sheet{position:static;max-height:none}}
+@media(max-width:860px){.page{grid-template-columns:minmax(0,1fr)}.sheet{position:static;max-height:none}.side{margin-top:12px}.side::before{inset:-12px 0 auto;width:auto;height:12px;background:radial-gradient(circle at 12px 12px,var(--side) 11.5px,#0000 12px) 0 0/24px 12px repeat-x}}
 @media(max-width:480px){.pair{grid-template-columns:minmax(0,1fr)}.seg{display:flex}.seg button{flex:1 1 auto;padding:0 8px}}
 </style>
 </head>
@@ -329,9 +331,9 @@ $("copy").addEventListener("click", () => { if (!ready()) return; const o = clea
 /* The image people save. It grows taller to fit what's on the sheet. */
 async function card(){
   const o = clean(s), r = partner(o), W = 1200, L = 420, P = 40, cv = document.createElement("canvas"), g = cv.getContext("2d");
-  const head = '"GFS Neohellenic","Alegreya Sans",sans-serif', body = '"Alegreya Sans",sans-serif';
-  await Promise.race([Promise.all([`700 30px ${head}`, `500 22px ${body}`, `700 22px ${body}`].map(f => document.fonts.load(f))), new Promise(k => setTimeout(k, 2500))]).catch(() => {});
-  const set = (size, f, w = 700) => { g.font = `${w} ${size}px ${f}`; g.wordSpacing = f === head ? `${-size * .24}px` : "0px"; };
+  const head = 'Sniglet,"Alegreya Sans",sans-serif', body = '"Alegreya Sans",sans-serif';
+  await Promise.race([Promise.all([`400 30px ${head}`, `500 22px ${body}`, `700 22px ${body}`].map(f => document.fonts.load(f))), new Promise(k => setTimeout(k, 2500))]).catch(() => {});
+  const set = (size, f, w = 700) => { g.font = `${f === head ? 400 : w} ${size}px ${f}`; };
   const wrap = (t, max) => { const out = [""]; for (let w of t.split(" ")) {
     const n = out.at(-1) ? out.at(-1) + " " + w : w; if (g.measureText(n).width <= max) { out[out.length - 1] = n; continue; }
     if (out.at(-1)) out.push(""); while (g.measureText(w).width > max) { let c = w.length; while (c > 1 && g.measureText(w.slice(0, c)).width > max) c--; out[out.length - 1] = w.slice(0, c); w = w.slice(c); out.push(""); }
@@ -340,26 +342,30 @@ async function card(){
   const all = lines(o), left = new Set(["Romantically attracted to", "Physically attracted to", "Ship status", "Writing style", "How fast they fall", "Relationship style"]);
   const paint = draw => {
     let y = 40;
-    y = para(o.name.trim() || "My character", P, y, L - P * 2, 44, "#fff4e0", head, 700, draw);
-    if (sub(o)) y = para(sub(o), P, y + 4, L - P * 2, 23, "#fff4e0", body, 500, draw);
-    y = para(r.label, P, y + 26, L - P * 2, 21, "#ffd694", body, 700, draw);
-    y = para(r.text, P, y, L - P * 2, 36, "#fff4e0", head, 700, draw);
-    for (const [t, l] of all) if (left.has(t)) { y = para(t, P, y + 18, L - P * 2, 21, "#ffd694", body, 700, draw); y = para(l.join(", "), P, y, L - P * 2, 23, "#fff4e0", body, 500, draw); }
+    y = para(o.name.trim() || "My character", P, y, L - P * 2, 44, "#a3254b", head, 700, draw);
+    if (sub(o)) y = para(sub(o), P, y + 4, L - P * 2, 23, "#5a1f33", body, 500, draw);
+    y = para(r.label, P, y + 26, L - P * 2, 21, "#a3254b", body, 700, draw);
+    y = para(r.text, P, y, L - P * 2, 36, "#a3254b", head, 700, draw);
+    for (const [t, l] of all) if (left.has(t)) { y = para(t, P, y + 18, L - P * 2, 21, "#a3254b", body, 700, draw); y = para(l.join(", "), P, y, L - P * 2, 23, "#5a1f33", body, 500, draw); }
     const xs = L + 44, w = W - xs - 44; let z = 32;
     const right = all.filter(([t]) => !left.has(t));
     right.forEach(([t, l], i) => {
-      z = para(t, xs, z + 6, w, 27, "#713a1c", head, 700, draw);
-      if (draw) { g.fillStyle = "#713a1c"; g.fillRect(xs, z + 2, w, 3); } z += 16;
+      z = para(t, xs, z + 6, w, 25, "#b52e57", head, 700, draw);
+      if (draw) { g.fillStyle = "#f2b6c6"; g.fillRect(xs, z + 2, w, 3); } z += 16;
       let x = xs; set(22, body, 500);
-      const [bg, fg] = /^(Dealbreakers|Topics to avoid)$/.test(t) ? ["#a02c0c", "#fff"] : /^(Dislikes|Put off|Looks they don)/.test(t) ? ["#f5c99a", "#7d2008"] : ["#e8d2ae", "#3b2314"];
+      const [bg, fg] = /^(Dealbreakers|Topics to avoid)$/.test(t) ? ["#7d1a3b", "#fff"] : /^(Dislikes|Put off|Looks they don)/.test(t) ? ["#fff", "#7d1a3b"] : ["#fbd3dd", "#5a1f33"];
       for (const v of l) { set(22, body, 500); const cw = g.measureText(v).width + 28; if (x > xs && x + cw > xs + w) { x = xs; z += 48; }
-        if (draw) { g.fillStyle = bg; g.beginPath(); g.roundRect(x, z, cw, 38, 19); g.fill(); g.fillStyle = fg; g.fillText(v, x + 14, z + 26); } x += cw + 10; }
+        if (draw) { g.fillStyle = bg; g.beginPath(); g.roundRect(x, z, cw, 38, 19); g.fill(); if (bg === "#fff") { g.strokeStyle = fg; g.lineWidth = 2; g.stroke(); } g.fillStyle = fg; g.fillText(v, x + 14, z + 26); } x += cw + 10; }
       z += 38 + 20;
     });
     return Math.max(y + 40, z + 16, 520);
   };
   const H = Math.ceil(paint(false)); cv.width = W; cv.height = H;
-  g.fillStyle = "#f4e6cf"; g.fillRect(0, 0, W, H); g.fillStyle = "#713a1c"; g.fillRect(0, 0, L, H); paint(true);
+  g.fillStyle = "#fff2f5"; g.fillRect(0, 0, W, H); g.fillStyle = "#fbd3dd"; g.fillRect(0, 0, L, H);
+  for (let y = 14; y < H + 14; y += 28) { g.beginPath(); g.arc(L, y, 14, 0, Math.PI * 2); g.fill(); } // lace edge
+  g.fillStyle = "#f9c6d3"; const heart = new Path2D("M30 44C18 35 12 28 12 20a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 8-6 15-18 24z");
+  for (let y = 0, i = 0; y < H; y += 70, i++) for (let x = i % 2 ? 75 : 5; x < L - 60; x += 140) { g.save(); g.translate(x, y); g.fill(heart); g.restore(); }
+  paint(true);
   return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("no image")), "image/png"));
 }
 let shot = null, shotUrl = "";
