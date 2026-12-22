@@ -178,6 +178,8 @@ const BANKS = [
     Family drama, Character death, Grief, Injuries, Illness, Violence, Kidnapping, Memory loss, *Pregnancy, *Losing a child, *Steamy scenes`)},
   {id:"open", title:"Are they open to ships?", hint:"Pick one.", modes:["Status"], max:1, items:words("Open to ships, Ask me first, Taken")},
 ];
+// Picks that read differently on the finished sheet than on the button.
+const SHOWN = {"A bit of both":"Plotted out with going with the flow"};
 /* ---------- End of the lists. ---------- */
 
 const NO_SHIP = 13, ADULT = 18, NO_LIMIT = 30;
@@ -255,7 +257,7 @@ function lines(o){
   const name = {things0:"Likes", things1:"Dislikes", own0:"Personality", pers0:"Drawn to", pers1:"Put off by", pers2:"Dealbreakers", looks0:"Looks they like", looks1:"Looks they don't",
     want0:"Relationship goals", style0:"Relationship style", avoid0:"Topics to avoid", pace0:"How fast they fall", tropes0:"Ship tropes", plot0:"Writing style", open0:"Ship status"};
   for (const b of BANKS) b.modes.forEach((_, m) => {
-    const l = Object.keys(o.b[b.id]).filter(w => o.b[b.id][w] === m); if (l.length) out.push([name[b.id + m], l]); });
+    const l = Object.keys(o.b[b.id]).filter(w => o.b[b.id][w] === m); if (l.length) out.push([name[b.id + m], b.id === "plot" ? l.map(w => SHOWN[w] || w) : l]); });
   return out;
 }
 /* The sheet's three sections. Each pair sits side by side on the saved image. */
