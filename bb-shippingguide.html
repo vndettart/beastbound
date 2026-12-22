@@ -29,6 +29,7 @@ button{cursor:pointer}
 .who b{display:block;margin-bottom:3px}
 .who input,.who select,.own input{width:100%;height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
 .two{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ages{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0;max-width:380px}
 fieldset{border:0;padding:0;margin:34px 0 0}
 fieldset>.hd{border-bottom:3px solid var(--act);padding-bottom:7px;margin-bottom:12px}
 fieldset .hint{color:var(--soft);margin-bottom:10px}
@@ -91,11 +92,15 @@ dialog .main{background:var(--act);color:var(--cream)}
     <fieldset id="f_rom"><div class="hd"><h2>Romantically attracted to</h2></div><div class="body" id="rom"></div></fieldset>
     <fieldset id="f_phy"><div class="hd"><h2>Physically attracted to</h2></div><p class="off" id="off_phy">Only for characters 18 and up.</p><div class="body" id="phy"></div></fieldset>
   </div>
+  <fieldset id="f_ages"><div class="hd"><h2>Partner's age</h2></div>
+    <div class="body"><p class="hint">Only ages the rules allow for your character are listed.</p>
+    <div class="who ages"><label><b>Youngest</b><select id="lo"></select></label><label><b>Oldest</b><select id="hi"></select></label></div></div>
+  </fieldset>
   <div id="banks"></div>
 </div>
 <aside class="side"><div class="sheet">
   <h2 id="s_name"></h2><p class="sub" id="s_sub"></p>
-  <div class="range"><span>Can be shipped with ages</span><strong id="s_range"></strong><p id="s_rule"></p></div>
+  <div class="range"><span id="s_label"></span><strong id="s_range"></strong><p id="s_rule"></p></div>
   <div class="acts">
     <button class="main out" id="export">Save as image</button>
     <button class="out" id="copy">Copy as text</button>
@@ -138,14 +143,17 @@ const BANKS = [
     Bright eyes, Dark eyes, Mismatched eyes, Fangs, Fluffy tail, Sleek tail, Striped tail, Big ears, Folded ears, Torn ears, Rough hands,
     Nice smile, Deep voice, Soft voice, Well-dressed, Rugged, Elegant`)},
   {id:"want", title:"What they're looking for", hint:"Pick as many as fit.", modes:["Looking for"], max:6, items:words(`
-    Friends first, A sweet first love, Something serious, *Something casual, One partner, *More than one partner, *An open relationship,
-    *Marriage someday, *A family someday, Not sure yet`)},
+    Friends first, A sweet first love, Something serious, *Something casual, *Marriage someday, *A family someday, Not sure yet`)},
+  {id:"style", title:"Relationship style", hint:"Pick one.", modes:["Style"], max:1, items:words("Monogamous, *Polyamorous, *Open relationship, Not sure yet")},
   {id:"pace", title:"How fast they fall", hint:"Pick one.", modes:["Pace"], max:1, items:words("Slow burn, Steady, Falls fast, Love at first sight")},
   {id:"tropes", title:"Ship tropes", hint:"Stories you'd love to write.", modes:["Tropes"], max:8, own:true, items:words(`
     Friends to sweethearts, Enemies to sweethearts, Rivals, Opposites attract, Sunshine and grump, Ocean and Cliff, Star-crossed,
     Secret admirer, Love letters, Mutual pining, Unrequited, Love triangle, Fake dating, Adventuring partners, Royalty and commoner,
     Hurt and comfort, *Bodyguard, *Second chance, *Arranged marriage, *Marriage of convenience`)},
   {id:"plot", title:"How you like to write ships", hint:"This one's about you, not your character. Pick one.", modes:["Writing style"], max:1, items:words("Plotted out, Go with the flow, A bit of both")},
+  {id:"avoid", title:"Topics to avoid", hint:"Also about you. Things you don't want in a ship.", modes:["Avoid"], max:12, own:true, items:words(`
+    Cheating, Breakups, Jealousy, Heartbreak, Love triangles, Unrequited love, Toxic relationships, Manipulation, Big arguments,
+    Family drama, Character death, Grief, Injuries, Illness, Violence, Kidnapping, Memory loss, *Pregnancy, *Losing a child, *Steamy scenes`)},
   {id:"open", title:"Are they open to ships?", hint:"Pick one.", modes:["Status"], max:1, items:words("Open to ships, Ask me first, Taken")},
 ];
 /* ---------- End of the lists. ---------- */
@@ -154,7 +162,7 @@ const NO_SHIP = 13, ADULT = 18, NO_LIMIT = 30;
 const $ = id => document.getElementById(id), KEY = "bb-shipping-guide";
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const plain = w => w.replace(/^\*/, "");
-const blank = () => ({name:"", age:"", gender:"", faction:"", rom:[], phy:[], b:Object.fromEntries(BANKS.map(b => [b.id, {}]))});
+const blank = () => ({name:"", age:"", gender:"", faction:"", lo:"", hi:"", rom:[], phy:[], b:Object.fromEntries(BANKS.map(b => [b.id, {}]))});
 let s = blank(), shared = false, undo = null;
 const mode = Object.fromEntries(BANKS.map(b => [b.id, 0]));
 
@@ -166,6 +174,11 @@ function clean(x){
   const k = band(x), o = blank();
   Object.assign(o, {name:x.name, age:x.age, gender:x.gender, faction:x.faction});
   if (k === "child") return o;
+  if (k !== "none") { // a partner age outside the rules is dropped
+    const {min, max} = range(+x.age), fits = v => v !== "" && +v >= min && +v <= max;
+    if (fits(x.lo)) o.lo = x.lo;
+    if (fits(x.hi) && +x.hi >= +(o.lo || min)) o.hi = x.hi;
+  }
   o.rom = [...x.rom];
   if (k === "adult") o.phy = [...x.phy];
   for (const b of BANKS) if (!b.adult || k === "adult")
@@ -175,15 +188,23 @@ function clean(x){
 
 /* Who this age can be shipped with, from the server's romance rules. */
 function range(a){
-  if (a < ADULT) return {text:`${Math.max(NO_SHIP, a - 1)} to ${a + 1}`, rule:"No more than 1 year apart, and it stays innocent until both characters are 18."};
+  if (a < ADULT) return {min:Math.max(NO_SHIP, a - 1), max:a + 1, rule:"No more than 1 year apart, and it stays innocent until both characters are 18."};
   const low = Math.max(ADULT, Math.min(NO_LIMIT, Math.ceil(a / 2 + 7)));
-  const text = a >= NO_LIMIT ? `${low} and up` : `${low} to ${2 * (a - 7)}`;
-  return {text, rule:(a === ADULT ? "17 is okay too, as long as it stays innocent. " : a >= NO_LIMIT ? "No upper limit once the younger one is 30. " : "Half their age plus 7, both ways. ")
+  return {min:low, max:a >= NO_LIMIT ? 100 : 2 * (a - 7), rule:(a === ADULT ? "17 is okay too, as long as it stays innocent. " : a >= NO_LIMIT ? "No upper limit once the younger one is 30. " : "Half their age plus 7, both ways. ")
     + "Never someone who was an adult in their life while they were growing up."};
+}
+
+const span = (a, b) => b >= 100 ? `${a} and up` : a === b ? `${a}` : `${a} to ${b}`;
+/* The partner ages on the sheet: what the player picked, or everything the rules allow. */
+function partner(o){
+  const {min, max, rule} = range(+o.age), all = span(min, max), text = span(+(o.lo || min), +(o.hi || max)), picked = text !== all;
+  return {label:picked ? "Looking for ages" : "Can be shipped with ages", text, rule:(picked ? `The rules allow ${all}. ` : "") + rule};
 }
 
 function encode(x){
   const o = clean(x), q = new URLSearchParams({n:o.name, a:o.age, g:o.gender, f:o.faction});
+  if (o.lo) q.set("lo", o.lo);
+  if (o.hi) q.set("hi", o.hi);
   if (o.rom.length) q.set("r", o.rom.join("~"));
   if (o.phy.length) q.set("p", o.phy.join("~"));
   for (const b of BANKS) b.modes.forEach((_, m) => {
@@ -194,6 +215,7 @@ function decode(text){
   const q = new URLSearchParams(text), o = blank(), list = k => (q.get(k) || "").split("~").filter(Boolean), all = [...GENDERS, ...ONLY];
   o.name = (q.get("n") || "").slice(0, 60); o.gender = (q.get("g") || "").slice(0, 40);
   o.age = /^\d{1,3}$/.test(q.get("a") || "") ? String(Math.min(100, +q.get("a"))) : "";
+  for (const v of ["lo", "hi"]) if (/^\d{1,3}$/.test(q.get(v) || "")) o[v] = String(+q.get(v));
   o.faction = ["Ocean", "Cliff"].includes(q.get("f")) ? q.get("f") : "";
   o.rom = list("r").filter(g => all.includes(g)); o.phy = list("p").filter(g => all.includes(g));
   for (const b of BANKS) b.modes.forEach((_, m) => list(b.id + m).slice(0, b.max).forEach(w => {
@@ -207,7 +229,7 @@ function lines(o){
   if (o.rom.length) out.push(["Romantically attracted to", o.rom]);
   if (o.phy.length) out.push(["Physically attracted to", o.phy]);
   const name = {things0:"Likes", things1:"Dislikes", own0:"Personality", pers0:"Drawn to", pers1:"Put off by", pers2:"Dealbreakers", looks0:"Looks they like", looks1:"Looks they don't",
-    want0:"Looking for", pace0:"How fast they fall", tropes0:"Ship tropes", plot0:"Writing style", open0:"Ship status"};
+    want0:"Looking for", style0:"Relationship style", avoid0:"Topics to avoid", pace0:"How fast they fall", tropes0:"Ship tropes", plot0:"Writing style", open0:"Ship status"};
   for (const b of BANKS) b.modes.forEach((_, m) => {
     const l = Object.keys(o.b[b.id]).filter(w => o.b[b.id][w] === m); if (l.length) out.push([name[b.id + m], l]); });
   return out;
@@ -230,6 +252,10 @@ function render(){
   $("agenote").textContent = k === "none" ? "Put in an age first. It decides what your character can fill out."
     : k === "child" ? "Characters 12 and under can't be shipped, so there's no sheet for them." : "Under 18, ships stay innocent. Physical attraction and looks are turned off, and they won't show on the sheet.";
   $("f_rom").disabled = none; $("f_phy").disabled = k !== "adult"; $("off_phy").hidden = k === "adult";
+  $("f_ages").disabled = none;
+  const R = none ? {min:0, max:-1} : range(a), opts = (from, to, any) => `<option value="">${any}</option>` + Array.from({length:Math.max(0, to - from + 1)}, (_, i) => `<option>${from + i}</option>`).join("");
+  $("lo").innerHTML = opts(R.min, R.max, none ? "Not picked" : `Youngest allowed (${R.min})`); $("lo").value = o.lo;
+  $("hi").innerHTML = opts(+(o.lo || R.min), R.max, none ? "Not picked" : R.max >= 100 ? "No limit" : `Oldest allowed (${R.max})`); $("hi").value = o.hi;
   document.querySelectorAll(".pair input").forEach(i => { i.checked = o[i.dataset.k].includes(i.value); });
   for (const b of BANKS) {
     const off = none || (b.adult && k !== "adult"); $("f_" + b.id).disabled = off;
@@ -242,8 +268,8 @@ function render(){
   }
   $("s_name").textContent = s.name.trim() || "Your character";
   $("s_sub").textContent = sub(s);
-  $("s_range").textContent = k === "none" ? "Needs an age" : k === "child" ? "Nobody" : range(a).text;
-  $("s_rule").textContent = none ? "" : range(a).rule;
+  const who = none ? {label:"Can be shipped with ages", text:k === "none" ? "Needs an age" : "Nobody", rule:""} : partner(o);
+  $("s_label").textContent = who.label; $("s_range").textContent = who.text; $("s_rule").textContent = who.rule;
   $("s_list").innerHTML = none ? "" : lines(o).map(([t, l]) => `<dt>${t}</dt><dd>${l.map(esc).join(", ")}</dd>`).join("");
   document.querySelectorAll(".out").forEach(b => { b.disabled = none; });
   $("reset").textContent = undo ? "Undo" : "Start over";
@@ -280,6 +306,7 @@ function put(b, w){
 const ready = () => !["none", "child"].includes(band(s));
 
 for (const id of ["name", "gender", "faction"]) $(id).addEventListener("input", e => { s[id] = e.target.value; changed(); });
+for (const id of ["lo", "hi"]) $(id).addEventListener("change", e => { s[id] = e.target.value; changed(); });
 $("age").addEventListener("input", e => { const v = e.target.value, n = Math.floor(Number(v));
   s.age = v === "" || !(n >= 0) ? "" : String(Math.min(n, 100)); if (v !== "" && s.age === "") e.target.value = ""; changed(); });
 document.querySelector(".pair").addEventListener("change", e => {
@@ -297,11 +324,11 @@ $("banks").addEventListener("submit", e => {
 $("reset").addEventListener("click", () => { if (undo) { s = undo; undo = null; changed(); toast("Brought your sheet back"); } else { undo = s; s = blank(); changed(true); toast("Cleared"); } });
 $("link").addEventListener("click", () => ready() && copy(location.href.split("#")[0] + "#" + encode(s), "Link copied"));
 $("copy").addEventListener("click", () => { if (!ready()) return; const o = clean(s);
-  copy([`**${o.name.trim() || "My character"}**`, sub(o), `Can be shipped with ages ${range(+o.age).text}`, "", ...lines(o).map(([t, l]) => `**${t}:** ${l.join(", ")}`)].join("\n"), "Copied, paste it in Discord"); });
+  copy([`**${o.name.trim() || "My character"}**`, sub(o), `${partner(o).label} ${partner(o).text}`, "", ...lines(o).map(([t, l]) => `**${t}:** ${l.join(", ")}`)].join("\n"), "Copied, paste it in Discord"); });
 
 /* The image people save. It grows taller to fit what's on the sheet. */
 async function card(){
-  const o = clean(s), r = range(+o.age), W = 1200, L = 420, P = 40, cv = document.createElement("canvas"), g = cv.getContext("2d");
+  const o = clean(s), r = partner(o), W = 1200, L = 420, P = 40, cv = document.createElement("canvas"), g = cv.getContext("2d");
   const head = '"GFS Neohellenic","Alegreya Sans",sans-serif', body = '"Alegreya Sans",sans-serif';
   await Promise.race([Promise.all([`700 30px ${head}`, `500 22px ${body}`, `700 22px ${body}`].map(f => document.fonts.load(f))), new Promise(k => setTimeout(k, 2500))]).catch(() => {});
   const set = (size, f, w = 700) => { g.font = `${w} ${size}px ${f}`; g.wordSpacing = f === head ? `${-size * .24}px` : "0px"; };
@@ -310,12 +337,12 @@ async function card(){
     if (out.at(-1)) out.push(""); while (g.measureText(w).width > max) { let c = w.length; while (c > 1 && g.measureText(w.slice(0, c)).width > max) c--; out[out.length - 1] = w.slice(0, c); w = w.slice(c); out.push(""); }
     out[out.length - 1] = w; } return out; };
   const para = (t, x, y, max, size, col, f, w, draw) => { set(size, f, w); const l = wrap(t, max); if (draw) { g.fillStyle = col; l.forEach((v, i) => g.fillText(v, x, y + size + i * size * 1.25)); } return y + l.length * size * 1.25; };
-  const all = lines(o), left = new Set(["Romantically attracted to", "Physically attracted to", "Ship status", "Writing style", "How fast they fall"]);
+  const all = lines(o), left = new Set(["Romantically attracted to", "Physically attracted to", "Ship status", "Writing style", "How fast they fall", "Relationship style"]);
   const paint = draw => {
     let y = 40;
     y = para(o.name.trim() || "My character", P, y, L - P * 2, 44, "#fff4e0", head, 700, draw);
     if (sub(o)) y = para(sub(o), P, y + 4, L - P * 2, 23, "#fff4e0", body, 500, draw);
-    y = para("Can be shipped with ages", P, y + 26, L - P * 2, 21, "#ffd694", body, 700, draw);
+    y = para(r.label, P, y + 26, L - P * 2, 21, "#ffd694", body, 700, draw);
     y = para(r.text, P, y, L - P * 2, 36, "#fff4e0", head, 700, draw);
     for (const [t, l] of all) if (left.has(t)) { y = para(t, P, y + 18, L - P * 2, 21, "#ffd694", body, 700, draw); y = para(l.join(", "), P, y, L - P * 2, 23, "#fff4e0", body, 500, draw); }
     const xs = L + 44, w = W - xs - 44; let z = 32;
@@ -324,7 +351,7 @@ async function card(){
       z = para(t, xs, z + 6, w, 27, "#713a1c", head, 700, draw);
       if (draw) { g.fillStyle = "#713a1c"; g.fillRect(xs, z + 2, w, 3); } z += 16;
       let x = xs; set(22, body, 500);
-      const [bg, fg] = t === "Dealbreakers" ? ["#a02c0c", "#fff"] : /^(Dislikes|Put off|Looks they don)/.test(t) ? ["#f5c99a", "#7d2008"] : ["#e8d2ae", "#3b2314"];
+      const [bg, fg] = /^(Dealbreakers|Topics to avoid)$/.test(t) ? ["#a02c0c", "#fff"] : /^(Dislikes|Put off|Looks they don)/.test(t) ? ["#f5c99a", "#7d2008"] : ["#e8d2ae", "#3b2314"];
       for (const v of l) { set(22, body, 500); const cw = g.measureText(v).width + 28; if (x > xs && x + cw > xs + w) { x = xs; z += 48; }
         if (draw) { g.fillStyle = bg; g.beginPath(); g.roundRect(x, z, cw, 38, 19); g.fill(); g.fillStyle = fg; g.fillText(v, x + 14, z + 26); } x += cw + 10; }
       z += 38 + 20;
