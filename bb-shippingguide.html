@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BB shipping guide</title>
+<meta name="description" content="Fill out your character's ship sheet, then copy it or save it as an image!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=GFS+Neohellenic:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f4e6cf;--ink:#3b2314;--soft:#6e5039;--line:#d3b790;--fill:#e8d2ae;--act:#713a1c;--rust:#a02c0c;--cream:#fff4e0;--gold:#ffd694}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums;overflow-x:clip}
+h1,h2,h3{font-family:"GFS Neohellenic","Alegreya Sans",system-ui,sans-serif;line-height:1.08;margin:0;word-spacing:-.24em}
+h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:28px}h3{font-size:21px}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+[hidden]{display:none!important}
+.page{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch}
+.form{padding:clamp(20px,3vw,44px) max(16px,3vw)}
+.side{background:var(--act);color:var(--cream)}
+.sheet{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:clamp(20px,3vw,44px) max(16px,2.4vw)}
+.home{display:inline-flex;align-items:center;min-height:44px;color:var(--act);font-weight:700}
+.note{background:#f5c99a;border-radius:8px;padding:10px 14px;margin-top:14px}
+.who{display:grid;grid-template-columns:minmax(0,2fr) 90px;gap:12px;margin-top:18px}
+.who b{display:block;margin-bottom:3px}
+.who input,.who select,.own input{width:100%;height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+.two{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+fieldset{border:0;padding:0;margin:34px 0 0}
+fieldset>.hd{border-bottom:3px solid var(--act);padding-bottom:7px;margin-bottom:12px}
+fieldset .hint{color:var(--soft);margin-bottom:10px}
+fieldset:disabled .hd{border-color:var(--line)}
+fieldset:disabled h2,fieldset:disabled h3{color:var(--soft)}
+fieldset:disabled .body{opacity:.42}
+fieldset:disabled *{cursor:not-allowed}
+.off{color:var(--rust);font-weight:700;margin-bottom:10px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.pair fieldset .body{display:grid}
+.pair label{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);cursor:pointer}
+.pair input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--rust)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--fill);border-radius:10px;margin-bottom:12px}
+.seg button{border:0;background:none;min-height:44px;padding:0 16px;border-radius:10px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--act);color:var(--cream)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:none}
+.chips button:hover:enabled{border-color:var(--act)}
+.chips .m0{background:var(--act);border-color:var(--act);color:var(--cream);font-weight:700}
+.chips .m1{background:#f5c99a;border-color:var(--rust);color:#7d2008;font-weight:700}
+.chips .m2{background:var(--rust);border-color:var(--rust);color:#fff;font-weight:700}
+.own{display:flex;gap:8px;margin-top:12px;max-width:380px}
+.own button,.acts button,.acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--act);background:none;color:var(--act);font-weight:700;text-decoration:none;cursor:pointer}
+.sheet h2{font-size:34px;overflow-wrap:anywhere}
+.sheet .sub{font-size:18px;margin-top:4px}
+.range{margin:18px 0 6px;padding:14px 0;border-block:1px solid #ffffff44}
+.range strong{display:block;font:700 32px/1.1 "GFS Neohellenic",system-ui,sans-serif;word-spacing:-.2em;color:var(--gold)}
+.sheet dl{margin:0}.sheet dt{font-weight:700;color:var(--gold);margin-top:12px}.sheet dd{margin:0;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.sheet .acts button{border-color:var(--cream);color:var(--cream)}
+.sheet .acts .main{background:var(--cream);color:var(--act)}
+.sheet button[disabled]{opacity:.45;cursor:not-allowed}
+dialog{border:0;border-radius:12px;padding:16px;width:min(900px,94vw);max-height:94vh;overflow:auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#23120acc}
+dialog img{display:block;max-width:100%;max-height:64vh;margin:0 auto 10px;border-radius:8px}
+dialog .main{background:var(--act);color:var(--cream)}
+#note{min-height:1.5em;margin-top:8px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:700;max-width:90vw;visibility:hidden}
+#toast.on{visibility:visible}
+@media(max-width:860px){.page{grid-template-columns:minmax(0,1fr)}.sheet{position:static;max-height:none}}
+@media(max-width:480px){.pair{grid-template-columns:minmax(0,1fr)}.seg{display:flex}.seg button{flex:1 1 auto;padding:0 8px}}
+</style>
+</head>
+<body>
+<main class="page">
+<div class="form">
+  <a class="home" href="index.html">← Beastbound Index</a>
+  <h1>BB shipping guide</h1>
+  <p class="note" id="shared" hidden>You're looking at a shared sheet. Changing it here won't touch your own saved one.</p>
+  <div class="who">
+    <label><b>Character name</b><input id="name" maxlength="60" autocomplete="off"></label>
+    <label><b>Age</b><input id="age" type="number" inputmode="numeric" min="0" max="100"></label>
+    <div class="two">
+      <label><b>Gender or pronouns</b><input id="gender" maxlength="40" autocomplete="off"></label>
+      <label><b>Faction</b><select id="faction"><option value="">Not picked</option><option>Ocean</option><option>Cliff</option></select></label>
+    </div>
+  </div>
+  <p class="note" id="agenote" role="status" hidden></p>
+  <div class="pair">
+    <fieldset id="f_rom"><div class="hd"><h2>Romantically attracted to</h2></div><div class="body" id="rom"></div></fieldset>
+    <fieldset id="f_phy"><div class="hd"><h2>Physically attracted to</h2></div><p class="off" id="off_phy">Only for characters 18 and up.</p><div class="body" id="phy"></div></fieldset>
+  </div>
+  <div id="banks"></div>
+</div>
+<aside class="side"><div class="sheet">
+  <h2 id="s_name"></h2><p class="sub" id="s_sub"></p>
+  <div class="range"><span>Can be shipped with ages</span><strong id="s_range"></strong><p id="s_rule"></p></div>
+  <div class="acts">
+    <button class="main out" id="export">Save as image</button>
+    <button class="out" id="copy">Copy as text</button>
+    <button class="out" id="link">Copy link to this sheet</button>
+    <button id="reset">Start over</button>
+  </div>
+  <dl id="s_list"></dl>
+</div></aside>
+</main>
+<dialog id="dlg" aria-label="Your ship sheet image">
+  <img id="shot" alt="">
+  <p>If the button doesn't save it, right-click the image, or press and hold on a phone.</p>
+  <div class="acts"><a class="main" id="save">Save image</a><button id="copyimg">Copy image</button><button id="close">Close</button></div>
+  <div id="note" role="status"></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script>
+{
+/* ---------- The lists. Add, remove or reword anything between the quotes. ----------
+   A * in front of a word means it only shows for characters 18 and up. */
+const words = t => t.split(",").map(w => w.trim()).filter(Boolean);
+const GENDERS = words("Women, Men, Nonbinary people, Genderfluid people, Agender people");
+const ONLY = words("Any gender, No one, Still figuring it out"); // picking one of these clears the rest
+const TRAITS = words(`Adventurous, Affectionate, Ambitious, Blunt, Bold, Brooding, Calm, Caring, Charming, Cheerful, Clever, Clingy,
+  Competitive, Confident, Cunning, Curious, Dramatic, Easygoing, *Flirty, Funny, Generous, Gentle, Grumpy, Honest, Hot-headed, Humble,
+  Impulsive, Independent, Jealous, Kind, Lazy, Loyal, Messy, Mischievous, Mysterious, Optimistic, Organized, Patient, Playful, Possessive,
+  Protective, Proud, Quiet, Reckless, Reserved, Romantic, Rude, Sarcastic, Secretive, Selfish, Serious, Shy, Spontaneous, Stubborn, Sweet,
+  Talkative, Thoughtful, Wise`);
+const BANKS = [
+  {id:"own", title:"Their personality", hint:"What your character is like.", modes:["Traits"], max:8, own:true, items:TRAITS},
+  {id:"things", title:"Likes and dislikes", hint:"Hobbies, food, weather, little things.", modes:["Likes","Dislikes"], max:10, own:true, items:words(`
+    Stargazing, Swimming, Sailing, Climbing, Hunting, Fishing, Cooking, Baking, Sweets, Fish dinners, Spicy food, Music, Dancing, Singing,
+    Storytelling, Reading, Poetry, Art, Crafting, Gardening, Herbs, Animals, Naps, Sunbathing, Rainy days, Thunderstorms, Cold weather,
+    Crowds, Festivals, Parties, Quiet nights, Long walks, Beaches, Markets, Shiny things, Gifts, Gossip, Games, Sparring, Debates, Travel,
+    Early mornings, Late nights, Pranks, Fancy clothes, Loud noises, Getting wet`)},
+  {id:"pers", title:"Personality in a partner", hint:"What draws them in, what puts them off, and what's a hard no.", modes:["Likes","Dislikes","Dealbreakers"], max:10, own:true, items:TRAITS},
+  {id:"looks", title:"Looks in a partner", hint:"What catches their eye, and what doesn't.", modes:["Likes","Dislikes"], max:10, own:true, adult:true, items:words(`
+    Tall, Short, Muscular, Lean, Soft build, Broad shoulders, Long hair, Short hair, Curly hair, Braids, Messy hair, Light hair, Dark hair,
+    Bright hair, Silver hair, Freckles, Dimples, Scars, Tattoos, Piercings, Jewelry, Glasses, Facial hair, Sharp features, Soft features,
+    Bright eyes, Dark eyes, Mismatched eyes, Fangs, Fluffy tail, Sleek tail, Striped tail, Big ears, Folded ears, Torn ears, Rough hands,
+    Nice smile, Deep voice, Soft voice, Well-dressed, Rugged, Elegant`)},
+  {id:"want", title:"What they're looking for", hint:"Pick as many as fit.", modes:["Looking for"], max:6, items:words(`
+    Friends first, A sweet first love, Something serious, *Something casual, One partner, *More than one partner, *An open relationship,
+    *Marriage someday, *A family someday, Not sure yet`)},
+  {id:"pace", title:"How fast they fall", hint:"Pick one.", modes:["Pace"], max:1, items:words("Slow burn, Steady, Falls fast, Love at first sight")},
+  {id:"tropes", title:"Ship tropes", hint:"Stories you'd love to write.", modes:["Tropes"], max:8, own:true, items:words(`
+    Friends to sweethearts, Enemies to sweethearts, Rivals, Opposites attract, Sunshine and grump, Ocean and Cliff, Star-crossed,
+    Secret admirer, Love letters, Mutual pining, Unrequited, Love triangle, Fake dating, Adventuring partners, Royalty and commoner,
+    Hurt and comfort, *Bodyguard, *Second chance, *Arranged marriage, *Marriage of convenience`)},
+  {id:"plot", title:"How you like to write ships", hint:"This one's about you, not your character. Pick one.", modes:["Writing style"], max:1, items:words("Plotted out, Go with the flow, A bit of both")},
+  {id:"open", title:"Are they open to ships?", hint:"Pick one.", modes:["Status"], max:1, items:words("Open to ships, Ask me first, Taken")},
+];
+/* ---------- End of the lists. ---------- */
+
+const NO_SHIP = 13, ADULT = 18, NO_LIMIT = 30;
+const $ = id => document.getElementById(id), KEY = "bb-shipping-guide";
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const plain = w => w.replace(/^\*/, "");
+const blank = () => ({name:"", age:"", gender:"", faction:"", rom:[], phy:[], b:Object.fromEntries(BANKS.map(b => [b.id, {}]))});
+let s = blank(), shared = false, undo = null;
+const mode = Object.fromEntries(BANKS.map(b => [b.id, 0]));
+
+const ageOf = x => x.age === "" ? null : Number(x.age);
+const band = x => { const a = ageOf(x); return a === null ? "none" : a < NO_SHIP ? "child" : a < ADULT ? "teen" : "adult"; };
+
+/* Only what this age is allowed to have. Everything that leaves the page goes through here. */
+function clean(x){
+  const k = band(x), o = blank();
+  Object.assign(o, {name:x.name, age:x.age, gender:x.gender, faction:x.faction});
+  if (k === "child") return o;
+  o.rom = [...x.rom];
+  if (k === "adult") o.phy = [...x.phy];
+  for (const b of BANKS) if (!b.adult || k === "adult")
+    for (const [w, m] of Object.entries(x.b[b.id])) if (k === "adult" || b.items.includes(w)) o.b[b.id][w] = m; // under 18: only plain words from the lists
+  return o;
+}
+
+/* Who this age can be shipped with, from the server's romance rules. */
+function range(a){
+  if (a < ADULT) return {text:`${Math.max(NO_SHIP, a - 1)} to ${a + 1}`, rule:"No more than 1 year apart, and it stays innocent until both characters are 18."};
+  const low = Math.max(ADULT, Math.min(NO_LIMIT, Math.ceil(a / 2 + 7)));
+  const text = a >= NO_LIMIT ? `${low} and up` : `${low} to ${2 * (a - 7)}`;
+  return {text, rule:(a === ADULT ? "17 is okay too, as long as it stays innocent. " : a >= NO_LIMIT ? "No upper limit once the younger one is 30. " : "Half their age plus 7, both ways. ")
+    + "Never someone who was an adult in their life while they were growing up."};
+}
+
+function encode(x){
+  const o = clean(x), q = new URLSearchParams({n:o.name, a:o.age, g:o.gender, f:o.faction});
+  if (o.rom.length) q.set("r", o.rom.join("~"));
+  if (o.phy.length) q.set("p", o.phy.join("~"));
+  for (const b of BANKS) b.modes.forEach((_, m) => {
+    const l = Object.keys(o.b[b.id]).filter(w => o.b[b.id][w] === m); if (l.length) q.set(b.id + m, l.join("~")); });
+  return q.toString();
+}
+function decode(text){
+  const q = new URLSearchParams(text), o = blank(), list = k => (q.get(k) || "").split("~").filter(Boolean), all = [...GENDERS, ...ONLY];
+  o.name = (q.get("n") || "").slice(0, 60); o.gender = (q.get("g") || "").slice(0, 40);
+  o.age = /^\d{1,3}$/.test(q.get("a") || "") ? String(Math.min(100, +q.get("a"))) : "";
+  o.faction = ["Ocean", "Cliff"].includes(q.get("f")) ? q.get("f") : "";
+  o.rom = list("r").filter(g => all.includes(g)); o.phy = list("p").filter(g => all.includes(g));
+  for (const b of BANKS) b.modes.forEach((_, m) => list(b.id + m).slice(0, b.max).forEach(w => {
+    if (b.items.some(i => plain(i) === w) || b.own) o.b[b.id][w.slice(0, 24)] = m; }));
+  return clean(o);
+}
+
+/* The finished lists, in order, for the side panel, the text and the image. */
+function lines(o){
+  const out = [];
+  if (o.rom.length) out.push(["Romantically attracted to", o.rom]);
+  if (o.phy.length) out.push(["Physically attracted to", o.phy]);
+  const name = {things0:"Likes", things1:"Dislikes", own0:"Personality", pers0:"Drawn to", pers1:"Put off by", pers2:"Dealbreakers", looks0:"Looks they like", looks1:"Looks they don't",
+    want0:"Looking for", pace0:"How fast they fall", tropes0:"Ship tropes", plot0:"Writing style", open0:"Ship status"};
+  for (const b of BANKS) b.modes.forEach((_, m) => {
+    const l = Object.keys(o.b[b.id]).filter(w => o.b[b.id][w] === m); if (l.length) out.push([name[b.id + m], l]); });
+  return out;
+}
+const sub = o => [o.age === "" ? "" : `Age ${o.age}`, o.gender.trim(), o.faction].filter(Boolean).join(", ");
+
+for (const k of ["rom", "phy"]) $(k).innerHTML = [...GENDERS, ...ONLY].map((g, i) => `<label><input type="checkbox" id="${k}${i}" data-k="${k}" value="${esc(g)}">${esc(g)}</label>`).join("");
+$("banks").innerHTML = BANKS.map(b => `<fieldset id="f_${b.id}"><div class="hd"><h2>${b.title}</h2></div>${b.adult ? `<p class="off" id="off_${b.id}">Only for characters 18 and up.</p>` : ""}
+<div class="body"><p class="hint">${b.hint}${b.max > 1 ? ` Up to ${b.max}${b.modes.length > 1 ? " in each list" : ""}.` : ""}</p>
+${b.modes.length > 1 ? `<div class="seg" role="group" aria-label="Add to">${b.modes.map((m, i) => `<button type="button" id="seg_${b.id}${i}" data-b="${b.id}" data-m="${i}">${m}</button>`).join("")}</div>` : ""}
+<div class="chips" id="c_${b.id}"></div>
+${b.own ? `<form class="own" data-b="${b.id}"><input id="own_${b.id}" maxlength="24" autocomplete="off" placeholder="Add your own" aria-label="Add your own to ${esc(b.title)}"><button>Add</button></form>` : ""}</div></fieldset>`).join("");
+
+const MARK = ["♥ ", "✕ ", "⛔ "];
+function render(){
+  const k = band(s), a = ageOf(s), o = clean(s), focus = document.activeElement?.id;
+  for (const id of ["name", "age", "gender", "faction"]) if ($(id).value !== s[id]) $(id).value = s[id];
+  const none = k === "none" || k === "child";
+  $("agenote").hidden = k === "adult";
+  $("agenote").textContent = k === "none" ? "Put in an age first. It decides what your character can fill out."
+    : k === "child" ? "Characters 12 and under can't be shipped, so there's no sheet for them." : "Under 18, ships stay innocent. Physical attraction and looks are turned off, and they won't show on the sheet.";
+  $("f_rom").disabled = none; $("f_phy").disabled = k !== "adult"; $("off_phy").hidden = k === "adult";
+  document.querySelectorAll(".pair input").forEach(i => { i.checked = o[i.dataset.k].includes(i.value); });
+  for (const b of BANKS) {
+    const off = none || (b.adult && k !== "adult"); $("f_" + b.id).disabled = off;
+    if (b.adult) $("off_" + b.id).hidden = k === "adult";
+    const std = b.items.filter(w => k === "adult" || b.adult || w[0] !== "*").map(plain), mine = Object.keys(o.b[b.id]).filter(w => !std.includes(w));
+    if (b.own) $("own_" + b.id).form.hidden = k !== "adult";
+    b.modes.forEach((_, i) => $("seg_" + b.id + i)?.setAttribute("aria-pressed", mode[b.id] === i));
+    $("c_" + b.id).innerHTML = [...std, ...mine].map((w, i) => { const m = o.b[b.id][w], on = m !== undefined;
+      return `<button type="button" id="chip_${b.id}_${i}" data-b="${b.id}" data-w="${esc(w)}" class="${on ? "m" + m : ""}" aria-pressed="${on}"${on && b.modes.length > 1 ? ` aria-label="${esc(w)}, in ${b.modes[m]}"` : ""}>${on && b.modes.length > 1 ? MARK[m] : ""}${esc(w)}</button>`; }).join("");
+  }
+  $("s_name").textContent = s.name.trim() || "Your character";
+  $("s_sub").textContent = sub(s);
+  $("s_range").textContent = k === "none" ? "Needs an age" : k === "child" ? "Nobody" : range(a).text;
+  $("s_rule").textContent = none ? "" : range(a).rule;
+  $("s_list").innerHTML = none ? "" : lines(o).map(([t, l]) => `<dt>${t}</dt><dd>${l.map(esc).join(", ")}</dd>`).join("");
+  document.querySelectorAll(".out").forEach(b => { b.disabled = none; });
+  $("reset").textContent = undo ? "Undo" : "Start over";
+  if (focus && document.activeElement?.id !== focus) $(focus)?.focus({preventScroll:true});
+}
+function changed(keep){
+  if (!keep) undo = null;
+  render();
+  try { shared ? history.replaceState(null, "", "#" + encode(s)) : localStorage.setItem(KEY, encode(s)); } catch {}
+}
+
+let timer;
+function toast(t){ $("toast").textContent = t; $("toast").classList.add("on"); clearTimeout(timer); timer = setTimeout(() => $("toast").classList.remove("on"), 2200); }
+async function copy(text, msg){
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {
+    const t = document.createElement("textarea"), f = document.activeElement; t.value = text; document.body.append(t); t.select();
+    try { ok = document.execCommand("copy"); } catch {} t.remove(); f?.focus();
+  }
+  toast(ok ? msg : "Your browser blocked copying");
+}
+
+function put(b, w){
+  const list = s.b[b.id], m = mode[b.id];
+  if (list[w] === m) delete list[w];
+  else {
+    const same = Object.keys(clean(s).b[b.id]).filter(x => list[x] === m);
+    if (b.max === 1) s.b[b.id] = {[w]:m};
+    else if (same.length >= b.max) return toast(`That list is full at ${b.max}. Take one off first`);
+    else { delete list[w]; list[w] = m; }
+  }
+  changed();
+}
+const ready = () => !["none", "child"].includes(band(s));
+
+for (const id of ["name", "gender", "faction"]) $(id).addEventListener("input", e => { s[id] = e.target.value; changed(); });
+$("age").addEventListener("input", e => { const v = e.target.value, n = Math.floor(Number(v));
+  s.age = v === "" || !(n >= 0) ? "" : String(Math.min(n, 100)); if (v !== "" && s.age === "") e.target.value = ""; changed(); });
+document.querySelector(".pair").addEventListener("change", e => {
+  const k = e.target.dataset.k, g = e.target.value; let l = s[k].filter(x => x !== g);
+  if (e.target.checked) l = ONLY.includes(g) ? [g] : [...l.filter(x => !ONLY.includes(x)), g];
+  s[k] = l; changed(); });
+$("banks").addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return; const b = BANKS.find(x => x.id === t.dataset.b);
+  if (t.dataset.w !== undefined) put(b, t.dataset.w); else if (t.dataset.m) { mode[b.id] = +t.dataset.m; render(); } });
+$("banks").addEventListener("submit", e => {
+  e.preventDefault(); const b = BANKS.find(x => x.id === e.target.dataset.b), i = $("own_" + b.id), v = i.value.replace(/~/g, "").trim(); if (!v) return;
+  if (band(s) !== "adult") return;
+  const w = [...b.items.map(plain), ...Object.keys(s.b[b.id])].find(x => x.toLowerCase() === v.toLowerCase()) || v;
+  i.value = ""; if (s.b[b.id][w] !== mode[b.id]) put(b, w); i.focus(); });
+$("reset").addEventListener("click", () => { if (undo) { s = undo; undo = null; changed(); toast("Brought your sheet back"); } else { undo = s; s = blank(); changed(true); toast("Cleared"); } });
+$("link").addEventListener("click", () => ready() && copy(location.href.split("#")[0] + "#" + encode(s), "Link copied"));
+$("copy").addEventListener("click", () => { if (!ready()) return; const o = clean(s);
+  copy([`**${o.name.trim() || "My character"}**`, sub(o), `Can be shipped with ages ${range(+o.age).text}`, "", ...lines(o).map(([t, l]) => `**${t}:** ${l.join(", ")}`)].join("\n"), "Copied, paste it in Discord"); });
+
+/* The image people save. It grows taller to fit what's on the sheet. */
+async function card(){
+  const o = clean(s), r = range(+o.age), W = 1200, L = 420, P = 40, cv = document.createElement("canvas"), g = cv.getContext("2d");
+  const head = '"GFS Neohellenic","Alegreya Sans",sans-serif', body = '"Alegreya Sans",sans-serif';
+  await Promise.race([Promise.all([`700 30px ${head}`, `500 22px ${body}`, `700 22px ${body}`].map(f => document.fonts.load(f))), new Promise(k => setTimeout(k, 2500))]).catch(() => {});
+  const set = (size, f, w = 700) => { g.font = `${w} ${size}px ${f}`; g.wordSpacing = f === head ? `${-size * .24}px` : "0px"; };
+  const wrap = (t, max) => { const out = [""]; for (let w of t.split(" ")) {
+    const n = out.at(-1) ? out.at(-1) + " " + w : w; if (g.measureText(n).width <= max) { out[out.length - 1] = n; continue; }
+    if (out.at(-1)) out.push(""); while (g.measureText(w).width > max) { let c = w.length; while (c > 1 && g.measureText(w.slice(0, c)).width > max) c--; out[out.length - 1] = w.slice(0, c); w = w.slice(c); out.push(""); }
+    out[out.length - 1] = w; } return out; };
+  const para = (t, x, y, max, size, col, f, w, draw) => { set(size, f, w); const l = wrap(t, max); if (draw) { g.fillStyle = col; l.forEach((v, i) => g.fillText(v, x, y + size + i * size * 1.25)); } return y + l.length * size * 1.25; };
+  const all = lines(o), left = new Set(["Romantically attracted to", "Physically attracted to", "Ship status", "Writing style", "How fast they fall"]);
+  const paint = draw => {
+    let y = 40;
+    y = para(o.name.trim() || "My character", P, y, L - P * 2, 44, "#fff4e0", head, 700, draw);
+    if (sub(o)) y = para(sub(o), P, y + 4, L - P * 2, 23, "#fff4e0", body, 500, draw);
+    y = para("Can be shipped with ages", P, y + 26, L - P * 2, 21, "#ffd694", body, 700, draw);
+    y = para(r.text, P, y, L - P * 2, 36, "#fff4e0", head, 700, draw);
+    for (const [t, l] of all) if (left.has(t)) { y = para(t, P, y + 18, L - P * 2, 21, "#ffd694", body, 700, draw); y = para(l.join(", "), P, y, L - P * 2, 23, "#fff4e0", body, 500, draw); }
+    const xs = L + 44, w = W - xs - 44; let z = 32;
+    const right = all.filter(([t]) => !left.has(t));
+    right.forEach(([t, l], i) => {
+      z = para(t, xs, z + 6, w, 27, "#713a1c", head, 700, draw);
+      if (draw) { g.fillStyle = "#713a1c"; g.fillRect(xs, z + 2, w, 3); } z += 16;
+      let x = xs; set(22, body, 500);
+      const [bg, fg] = t === "Dealbreakers" ? ["#a02c0c", "#fff"] : /^(Dislikes|Put off|Looks they don)/.test(t) ? ["#f5c99a", "#7d2008"] : ["#e8d2ae", "#3b2314"];
+      for (const v of l) { set(22, body, 500); const cw = g.measureText(v).width + 28; if (x > xs && x + cw > xs + w) { x = xs; z += 48; }
+        if (draw) { g.fillStyle = bg; g.beginPath(); g.roundRect(x, z, cw, 38, 19); g.fill(); g.fillStyle = fg; g.fillText(v, x + 14, z + 26); } x += cw + 10; }
+      z += 38 + 20;
+    });
+    return Math.max(y + 40, z + 16, 520);
+  };
+  const H = Math.ceil(paint(false)); cv.width = W; cv.height = H;
+  g.fillStyle = "#f4e6cf"; g.fillRect(0, 0, W, H); g.fillStyle = "#713a1c"; g.fillRect(0, 0, L, H); paint(true);
+  return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("no image")), "image/png"));
+}
+let shot = null, shotUrl = "";
+$("export").addEventListener("click", async () => {
+  if (!ready()) return;
+  try { shot = await card(); } catch { return toast("Your browser couldn't make the image"); }
+  URL.revokeObjectURL(shotUrl); shotUrl = URL.createObjectURL(shot);
+  $("shot").src = $("save").href = shotUrl; $("shot").alt = "Ship sheet for " + (s.name.trim() || "my character");
+  $("save").download = (s.name.trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "character") + "-ship-sheet.png";
+  $("note").textContent = ""; if (!$("dlg").open) $("dlg").showModal();
+});
+$("copyimg").addEventListener("click", async () => {
+  try { await navigator.clipboard.write([new ClipboardItem({"image/png": shot})]); $("note").textContent = "Copied, paste it in Discord"; }
+  catch { $("note").textContent = "Your browser blocked copying, so save it instead"; } });
+$("close").addEventListener("click", () => $("dlg").close());
+
+function load(){
+  const h = location.hash.slice(1); shared = /(^|&)a=/.test(h); $("shared").hidden = !shared;
+  try { s = decode(shared ? h : localStorage.getItem(KEY) || ""); } catch { s = blank(); }
+  undo = null; render();
+}
+addEventListener("hashchange", load);
+load();
+}
+</script>
+</body>
+</html>
