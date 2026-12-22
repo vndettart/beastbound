@@ -42,8 +42,9 @@ fieldset:disabled *{cursor:not-allowed}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
 .pair fieldset .body{display:grid}
 .pair label{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);cursor:pointer}
-.pair input{appearance:none;width:26px;height:26px;margin:0;flex:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='%23fff' stroke='%23b52e57' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M13 23C6 17.500 2 13.500 2 9a5.800 5.800 0 0 1 11-2.500A5.800 5.800 0 0 1 24 9c0 4.500-4 8.500-11 14z'/%3E%3C/svg%3E") center/contain no-repeat}
-.pair input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='%23b52e57' stroke='%23b52e57' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M13 23C6 17.500 2 13.500 2 9a5.800 5.800 0 0 1 11-2.500A5.800 5.800 0 0 1 24 9c0 4.500-4 8.500-11 14z'/%3E%3C/svg%3E")}
+.pair input[type=checkbox],.other i{appearance:none;width:26px;height:26px;margin:0;flex:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='%23fff' stroke='%23b52e57' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M13 23C6 17.500 2 13.500 2 9a5.800 5.800 0 0 1 11-2.500A5.800 5.800 0 0 1 24 9c0 4.500-4 8.500-11 14z'/%3E%3C/svg%3E") center/contain no-repeat}
+.pair input:checked,.other.on i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='%23b52e57' stroke='%23b52e57' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M13 23C6 17.500 2 13.500 2 9a5.800 5.800 0 0 1 11-2.500A5.800 5.800 0 0 1 24 9c0 4.500-4 8.500-11 14z'/%3E%3C/svg%3E")}
+.pair .other input{flex:1;height:38px;padding:0 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--fill);border-radius:22px;margin-bottom:12px}
 .seg button{border:0;background:none;min-height:44px;padding:0 16px;border-radius:22px;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--act);color:var(--cream)}
@@ -164,7 +165,7 @@ const NO_SHIP = 13, ADULT = 18, NO_LIMIT = 30;
 const $ = id => document.getElementById(id), KEY = "bb-shipping-guide";
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const plain = w => w.replace(/^\*/, "");
-const blank = () => ({name:"", age:"", gender:"", faction:"", lo:"", hi:"", rom:[], phy:[], b:Object.fromEntries(BANKS.map(b => [b.id, {}]))});
+const blank = () => ({name:"", age:"", gender:"", faction:"", lo:"", hi:"", rom:[], phy:[], romO:"", phyO:"", b:Object.fromEntries(BANKS.map(b => [b.id, {}]))});
 let s = blank(), shared = false, undo = null;
 const mode = Object.fromEntries(BANKS.map(b => [b.id, 0]));
 
@@ -182,7 +183,7 @@ function clean(x){
     if (fits(x.hi) && +x.hi >= +(o.lo || min)) o.hi = x.hi;
   }
   o.rom = [...x.rom];
-  if (k === "adult") o.phy = [...x.phy];
+  if (k === "adult") { o.phy = [...x.phy]; o.romO = x.romO; o.phyO = x.phyO; }
   for (const b of BANKS) if (!b.adult || k === "adult")
     for (const [w, m] of Object.entries(x.b[b.id])) if (k === "adult" || b.items.includes(w)) o.b[b.id][w] = m; // under 18: only plain words from the lists
   return o;
@@ -207,6 +208,8 @@ function encode(x){
   if (o.hi) q.set("hi", o.hi);
   if (o.rom.length) q.set("r", o.rom.join("~"));
   if (o.phy.length) q.set("p", o.phy.join("~"));
+  if (o.romO.trim()) q.set("ro", o.romO.trim());
+  if (o.phyO.trim()) q.set("po", o.phyO.trim());
   for (const b of BANKS) b.modes.forEach((_, m) => {
     const l = Object.keys(o.b[b.id]).filter(w => o.b[b.id][w] === m); if (l.length) q.set(b.id + m, l.join("~")); });
   return q.toString();
@@ -215,6 +218,7 @@ function decode(text){
   const q = new URLSearchParams(text), o = blank(), list = k => (q.get(k) || "").split("~").filter(Boolean), all = [...GENDERS, ...ONLY];
   o.name = (q.get("n") || "").slice(0, 60); o.gender = (q.get("g") || "").slice(0, 40);
   o.age = /^\d{1,3}$/.test(q.get("a") || "") ? String(Math.min(100, +q.get("a"))) : "";
+  o.romO = (q.get("ro") || "").slice(0, 40); o.phyO = (q.get("po") || "").slice(0, 40);
   for (const v of ["lo", "hi"]) if (/^\d{1,3}$/.test(q.get(v) || "")) o[v] = String(+q.get(v));
   o.faction = ["Ocean", "Cliff"].includes(q.get("f")) ? q.get("f") : "";
   o.rom = list("r").filter(g => all.includes(g)); o.phy = list("p").filter(g => all.includes(g));
@@ -226,8 +230,8 @@ function decode(text){
 /* The finished lists, in order, for the side panel, the text and the image. */
 function lines(o){
   const out = [];
-  if (o.rom.length) out.push(["Romantically attracted to", o.rom]);
-  if (o.phy.length) out.push(["Physically attracted to", o.phy]);
+  for (const [k, t] of [["rom", "Romantically attracted to"], ["phy", "Physically attracted to"]]) {
+    const l = [...o[k], o[k + "O"].trim()].filter(Boolean); if (l.length) out.push([t, l]); }
   const name = {things0:"Likes", things1:"Dislikes", own0:"Personality", pers0:"Drawn to", pers1:"Put off by", pers2:"Dealbreakers", looks0:"Looks they like", looks1:"Looks they don't",
     want0:"Looking for", style0:"Relationship style", avoid0:"Topics to avoid", pace0:"How fast they fall", tropes0:"Ship tropes", plot0:"Writing style", open0:"Ship status"};
   for (const b of BANKS) b.modes.forEach((_, m) => {
@@ -236,7 +240,8 @@ function lines(o){
 }
 const sub = o => [o.age === "" ? "" : `Age ${o.age}`, o.gender.trim(), o.faction].filter(Boolean).join(", ");
 
-for (const k of ["rom", "phy"]) $(k).innerHTML = [...GENDERS, ...ONLY].map((g, i) => `<label><input type="checkbox" id="${k}${i}" data-k="${k}" value="${esc(g)}">${esc(g)}</label>`).join("");
+for (const k of ["rom", "phy"]) $(k).innerHTML = [...GENDERS, ...ONLY].map((g, i) => `<label><input type="checkbox" id="${k}${i}" data-k="${k}" value="${esc(g)}">${esc(g)}</label>`).join("")
+  + `<label class="other" id="${k}Row"><i></i>Other <input type="text" id="${k}O" maxlength="40" autocomplete="off" placeholder="Fill out" aria-label="Other, fill out"></label>`;
 $("banks").innerHTML = BANKS.map(b => `<fieldset id="f_${b.id}"><div class="hd"><h2>${b.title}</h2></div>${b.adult ? `<p class="off" id="off_${b.id}">Only for characters 18 and up.</p>` : ""}
 <div class="body"><p class="hint">${b.hint}${b.max > 1 ? ` Up to ${b.max}${b.modes.length > 1 ? " in each list" : ""}.` : ""}</p>
 ${b.modes.length > 1 ? `<div class="seg" role="group" aria-label="Add to">${b.modes.map((m, i) => `<button type="button" id="seg_${b.id}${i}" data-b="${b.id}" data-m="${i}">${m}</button>`).join("")}</div>` : ""}
@@ -256,7 +261,10 @@ function render(){
   const R = none ? {min:0, max:-1} : range(a), opts = (from, to, any) => `<option value="">${any}</option>` + Array.from({length:Math.max(0, to - from + 1)}, (_, i) => `<option>${from + i}</option>`).join("");
   $("lo").innerHTML = opts(R.min, R.max, none ? "Not picked" : `Youngest allowed (${R.min})`); $("lo").value = o.lo;
   $("hi").innerHTML = opts(+(o.lo || R.min), R.max, none ? "Not picked" : R.max >= 100 ? "No limit" : `Oldest allowed (${R.max})`); $("hi").value = o.hi;
-  document.querySelectorAll(".pair input").forEach(i => { i.checked = o[i.dataset.k].includes(i.value); });
+  for (const v of ["rom", "phy"]) {
+    if ($(v + "O").value !== s[v + "O"]) $(v + "O").value = s[v + "O"];
+    $(v + "Row").hidden = k !== "adult"; $(v + "Row").classList.toggle("on", !!s[v + "O"].trim()); }
+  document.querySelectorAll(".pair input[type=checkbox]").forEach(i => { i.checked = o[i.dataset.k].includes(i.value); });
   for (const b of BANKS) {
     const off = none || (b.adult && k !== "adult"); $("f_" + b.id).disabled = off;
     if (b.adult) $("off_" + b.id).hidden = k === "adult";
@@ -310,9 +318,12 @@ for (const id of ["lo", "hi"]) $(id).addEventListener("change", e => { s[id] = e
 $("age").addEventListener("input", e => { const v = e.target.value, n = Math.floor(Number(v));
   s.age = v === "" || !(n >= 0) ? "" : String(Math.min(n, 100)); if (v !== "" && s.age === "") e.target.value = ""; changed(); });
 document.querySelector(".pair").addEventListener("change", e => {
-  const k = e.target.dataset.k, g = e.target.value; let l = s[k].filter(x => x !== g);
+  const k = e.target.dataset.k, g = e.target.value; if (!k) return; let l = s[k].filter(x => x !== g);
   if (e.target.checked) l = ONLY.includes(g) ? [g] : [...l.filter(x => !ONLY.includes(x)), g];
+  if (e.target.checked && ONLY.includes(g)) s[k + "O"] = "";
   s[k] = l; changed(); });
+for (const k of ["rom", "phy"]) $(k + "O").addEventListener("input", e => {
+  s[k + "O"] = e.target.value; if (e.target.value.trim()) s[k] = s[k].filter(x => !ONLY.includes(x)); changed(); });
 $("banks").addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return; const b = BANKS.find(x => x.id === t.dataset.b);
   if (t.dataset.w !== undefined) put(b, t.dataset.w); else if (t.dataset.m) { mode[b.id] = +t.dataset.m; render(); } });
