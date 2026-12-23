@@ -172,7 +172,7 @@ const JOBS = {
 const DICE = [["2d10","1d20"],["3d10kh2","2d20kh1"],["3d10kl2","2d20kl1"]];
 /* ---------- End of the rules. ---------- */
 
-const $ = id => document.getElementById(id), names = Object.keys(STATS), KEY = "tbn-stat-calculator";
+const $ = id => document.getElementById(id), names = Object.keys(STATS), KEY = "bb-stat-calculator";
 const blank = () => ({name:"", age:"", job:"", pts:names.map(() => 0), items:names.map(() => false)});
 let s = blank(), mode = 0, shared = false;
 
@@ -376,7 +376,7 @@ $("stats").addEventListener("click", e => { if (undo && e.target.closest("button
 
 function load(){
   const h = location.hash.slice(1); shared = /(^|&)s=/.test(h); $("shared").hidden = !shared;
-  try { s = decode(shared ? h : localStorage.getItem(KEY) || ""); } catch { s = blank(); }
+  try { s = decode(shared ? h : localStorage.getItem(KEY) || localStorage.getItem("tbn-stat-calculator") || ""); } catch { s = blank(); }
   render();
 }
 addEventListener("hashchange", load);
